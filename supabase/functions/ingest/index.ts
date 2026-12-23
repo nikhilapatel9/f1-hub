@@ -1,0 +1,117 @@
+// F1 hub: timing-data ingest from the OpenF1 API (https://openf1.org) into this project's tables.
+// Runs server-side on Supabase. Not deployed until the owner approves it.
+//
+// Calls (POST, header x-ingest-key: <INGEST_KEY secret>):
+//   {"action":"meetings","year":2026}  -> loads meetings and their sessions
+//   {"action":"session","session_key":N} -> loads drivers, results, grid, laps and stints for one session
+//   {"action":"next"}                  -> loads the next session not yet ingested (used by the schedule)
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const API = "https://api.openf1.org/v1";
+const KEEP = ["Qualifying", "Sprint Qualifying", "Sprint Shootout", "Sprint", "Race", "Practice 1", "Practice 2", "Practice 3"];
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// OpenF1's free tier is rate limited, so space calls out and back off on 429.
+async function get(path: string): Promise<any[]> {
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(API + path);
+    if (r.status === 429) { await sleep(3000 * (i + 1)); continue; }
+    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+    await sleep(700);
+    return await r.json();
+  }
+  throw new Error(`${path}: rate limited`);
+}
+
+function teamId(name = ""): string | null {
+  const n = name.toLowerCase();
+  if (n.includes("mclaren")) return "mcl";
+  if (n.includes("racing bulls") || n === "rb" || n.includes("visa")) return "rb";
+  if (n.includes("red bull")) return "rbr";
+  if (n.includes("mercedes")) return "mer";
+  if (n.includes("ferrari")) return "fer";
+  if (n.includes("alpine")) return "alp";
+  if (n.includes("haas")) return "has";
+  if (n.includes("audi") || n.includes("sauber")) return "aud";
+  if (n.includes("williams")) return "wil";
+  if (n.includes("aston")) return "ast";
+  if (n.includes("cadillac")) return "cad";
+  return null;
+}
+
+async function upsert(table: string, rows: any[], onConflict: string) {
+  for (let i = 0; i < rows.length; i += 1000) {
+    const { error } = await db.from(table).upsert(rows.slice(i, i + 1000), { onConflict });
+    if (error) throw new Error(`${table}: ${error.message}`);
+  }
+}
+
+async function meetings(year: number) {
+  const ms = (await get(`/meetings?year=${year}`)).filter((m) => !/test/i.test(m.meeting_name));
+  ms.sort((a, b) => a.date_start.localeCompare(b.date_start));
+  await upsert("meetings", ms.map((m, i) => ({
+    meeting_key: m.meeting_key, season: year, round: i + 1, name: m.meeting_name,
+    country: m.country_name, circuit: m.circuit_short_name, date_start: m.date_start.slice(0, 10),
+  })), "meeting_key");
+  const ss = (await get(`/sessions?year=${year}`)).filter((s) => KEEP.includes(s.session_name) && ms.some((m) => m.meeting_key === s.meeting_key));
+  await upsert("sessions", ss.map((s) => ({
+    session_key: s.session_key, meeting_key: s.meeting_key, name: s.session_name,
+    type: s.session_type, date_start: s.date_start,
+  })), "session_key");
+  return { meetings: ms.length, sessions: ss.length };
+}
+
+async function session(key: number) {
+  const drivers = await get(`/drivers?session_key=${key}`);
+  if (drivers.length) {
+    await upsert("drivers", drivers.map((d) => ({
+      season: 2026, driver_number: d.driver_number, full_name: d.full_name,
+      acronym: d.name_acronym, team_id: teamId(d.team_name),
+    })), "season,driver_number");
+    await upsert("session_drivers", drivers.map((d) => ({
+      session_key: key, driver_number: d.driver_number, team_id: teamId(d.team_name),
+    })), "session_key,driver_number");
+  }
+  const res = await get(`/session_result?session_key=${key}`);
+  const grid = await get(`/starting_grid?session_key=${key}`).catch(() => []);
+  const g = new Map(grid.map((x: any) => [x.driver_number, x.position]));
+  if (res.length) {
+    await upsert("results", res.map((r) => ({
+      session_key: key, driver_number: r.driver_number, position: r.position ?? null,
+      points: r.points ?? null, gap: r.gap_to_leader == null ? null : String(r.gap_to_leader),
+      status: r.dnf ? "DNF" : r.dns ? "DNS" : r.dsq ? "DSQ" : "Finished", grid: g.get(r.driver_number) ?? null,
+    })), "session_key,driver_number");
+  }
+  const laps = await get(`/laps?session_key=${key}`);
+  await upsert("laps", laps.filter((l) => l.lap_number != null).map((l) => ({
+    session_key: key, driver_number: l.driver_number, lap_number: l.lap_number,
+    lap_duration: l.lap_duration, s1: l.duration_sector_1, s2: l.duration_sector_2, s3: l.duration_sector_3,
+    speed_trap: l.st_speed, is_pit_out: !!l.is_pit_out_lap,
+  })), "session_key,driver_number,lap_number");
+  const stints = await get(`/stints?session_key=${key}`);
+  await upsert("stints", stints.map((s) => ({
+    session_key: key, driver_number: s.driver_number, stint_number: s.stint_number, compound: s.compound,
+    lap_start: s.lap_start, lap_end: s.lap_end, tyre_age_start: s.tyre_age_at_start,
+  })), "session_key,driver_number,stint_number");
+  await db.from("sessions").update({ ingested_at: new Date().toISOString() }).eq("session_key", key);
+  return { session_key: key, drivers: drivers.length, results: res.length, laps: laps.length, stints: stints.length };
+}
+
+Deno.serve(async (req) => {
+  if (req.headers.get("x-ingest-key") !== Deno.env.get("INGEST_KEY")) return new Response("forbidden", { status: 403 });
+  try {
+    const body = await req.json().catch(() => ({}));
+    let out: unknown;
+    if (body.action === "meetings") out = await meetings(body.year ?? 2026);
+    else if (body.action === "session") out = await session(Number(body.session_key));
+    else {
+      const { data } = await db.from("sessions").select("session_key").is("ingested_at", null)
+        .lt("date_start", new Date().toISOString()).order("date_start").limit(1);
+      out = data?.length ? await session(data[0].session_key) : { done: true };
+    }
+    return Response.json(out);
+  } catch (e) {
+    return Response.json({ error: String(e) }, { status: 500 });
+  }
+});

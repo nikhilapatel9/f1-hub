@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 hub</title>
+<meta name="claude:search" content="A linked hub for the 2026 Formula 1 season: team, driver and race pages, a clickable car explorer comparing every team's aero parts, engine deep dives, an upgrade timeline and a Ferrari 2027 plan. Data comes from a live database of results, lap times and tyre stints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#141414,#f1f0ec);--mute:light-dark(#5d6166,#a3a8ad);--line:light-dark(#d9d7d2,#2c3034);--red:#e2261c;--car:light-dark(#e6e5e1,#24282c);--car2:light-dark(#cfcdc8,#3a3f44);--team:#e2261c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:900}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,36px)}h3{font-size:19px;font-weight:700}
+p{max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:#0f1113;color:#f1f0ec;padding-inline:max(5vw,16px);border-bottom:3px solid var(--red)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:56px}
+.nav b{font-weight:900;font-size:20px;flex:none}
+.nav .scroll{display:flex;gap:4px;white-space:nowrap}
+.nav a{text-decoration:none;padding:14px 10px;flex:none;font-weight:600;color:#c9ccd0}
+.nav a.on{color:#fff;box-shadow:inset 0 -3px 0 #fff}
+</style>
+<header class="nav"><div class="wrap"><b>F1 hub</b><nav class="scroll" id="nav">
+<a href="#home">Season</a><a href="#teams">Teams</a><a href="#drivers">Drivers</a><a href="#races">Races</a><a href="#tech">Car tech</a><a href="#engines">Engines</a><a href="#upgrades">Upgrades</a><a href="#ferrari">Ferrari 2027</a>
+</nav></div></header>
+
+<style>
+.hero{background:#0f1113;color:#f1f0ec}.hero .mute{color:#a3a8ad}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:3px solid var(--red);margin-top:18px}
+.kpis div{padding:12px 14px 8px 0;border-right:1px solid #2c3034}
+.kpis b{display:block;font-size:clamp(26px,3.6vw,38px);font-weight:900;line-height:1}
+.kpis span{font-size:14px;color:#a3a8ad}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,24px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,28px)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.tile{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,#888);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:19px}.tile span{color:var(--mute);font-size:14px}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
+.bar a{text-decoration:none;font-weight:600}
+.bar .t{height:18px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.bar .t span{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.bar .v{text-align:right;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;color:var(--mute)}
+.crumb{font-size:14px;margin-bottom:6px}.crumb a{color:var(--mute)}
+.stint{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--line)}
+.stint span{display:block;height:100%;border-right:2px solid var(--card)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<main id="app"><section class="band"><div class="wrap"><p class="mute">Loading season data…</p></div></section></main>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.chip i{width:12px;height:12px;border-radius:50%}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.explore{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(14px,3vw,36px);align-items:start}
+@media(max-width:820px){.explore{grid-template-columns:minmax(0,1fr)}}
+svg.dia{width:100%;height:auto;display:block}
+.hot{cursor:pointer}.hot .shape{transition:fill .15s}
+.hot:hover .shape,.hot:focus .shape{fill:color-mix(in srgb,var(--team) 45%,var(--car))}
+.hot.on .shape{fill:var(--team)}
+svg.dia text{font:600 12px "Titillium Web",sans-serif;fill:var(--mute);pointer-events:none}
+.ellist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ellist button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;min-height:44px;font-size:14px}
+.ellist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:8px;background:var(--team)}
+.sec{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.others{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.others li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:15px;padding:6px 4px;border-bottom:1px dashed var(--line)}
+.others li.cur{background:color-mix(in srgb,var(--team) 12%,transparent)}
+.f27{background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:10px;padding:12px 14px}
+.pu .shape{fill:var(--car2);stroke:var(--line)}
+.pu text{fill:var(--ink)!important;font-weight:700!important;font-size:14px!important}
+.tl{display:grid;gap:10px}
+.tl .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px}
+.tl .row>div:first-child{font-weight:700}
+.up{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin:0 6px 6px 0;font-size:14px;background:var(--card)}
+</style>
+
+<footer class="band" style="background:var(--card)"><div class="wrap small mute">
+<p>Results, lap times and tyre stints: <a href="https://openf1.org">OpenF1</a>, loaded into this hub's database. Car and engine detail: published technical analysis (PlanetF1, Autosport, The Race, F1.com, Motorsport.com, Auto Motor und Sport, RacingNews365), linked in the original atlas. Teams don't publish their designs, so part descriptions are journalists' readings of photos.</p>
+<p id="status"></p>
+</div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+const C=window.F1_CONFIG||{};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=p=>fetch(C.supabaseUrl+"/rest/v1/"+p,{headers:{apikey:C.supabaseKey}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const $=i=>document.getElementById(i);
+const app=$("app");
+const S={};
+const fmt=s=>{if(s==null)return"—";const m=Math.floor(s/60),x=(s-m*60).toFixed(3).padStart(6,"0");return m?`${m}:${x}`:x};
+const tm=id=>S.teams.find(t=>t.id===id)||{name:"—",colour:"#888"};
+
+async function boot(){
+  const [teams,elements,tech,engines,meetings,sessions,drivers,upgrades]=await Promise.all([
+    api("teams?select=*&order=position"),api("elements?select=*&order=sort"),api("tech?select=*"),api("engines?select=*&order=fia_rank"),
+    api("meetings?select=*&order=round"),api("sessions?select=*&order=date_start"),api("drivers?select=*&order=points.desc.nullslast"),
+    api("upgrades?select=*&order=meeting_key")]);
+  Object.assign(S,{teams,elements,tech,engines,meetings,sessions,drivers,upgrades});
+  const ing=sessions.filter(s=>s.ingested_at).length;
+  $("status").textContent=meetings.length?`${meetings.length} rounds, ${ing} of ${sessions.length} sessions loaded with lap data.`:"Timing data (results, laps, stints) has not been loaded yet.";
+  addEventListener("hashchange",route);route();
+}
+const raceSessions=()=>S.sessions.filter(s=>s.name==="Race");
+const qualiSessions=()=>S.sessions.filter(s=>s.name==="Qualifying");
+const noTiming=`<div class="empty">Timing data hasn't been loaded yet. Once the OpenF1 ingest runs, this page fills with results, lap times and tyre stints for every round.</div>`;
+const page=(inner,cls="")=>`<section class="band ${cls}"><div class="wrap">${inner}</div></section>`;
+
+function route(){
+  const h=(location.hash||"#home").slice(1);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",h.startsWith(a.getAttribute("href").slice(1).replace(/s$/,""))));
+  document.documentElement.style.setProperty("--team","#e2261c");
+  const [k,...rest]=h.split("-");const id=rest.join("-");
+  const r={home,teams,team,drivers,driver,races,race,tech,engines,upgrades,ferrari}[k]||home;
+  Promise.resolve(r(id)).catch(e=>{app.innerHTML=page(`<div class="empty">Couldn't load this page (${esc(e.message)}).</div>`)});
+  scrollTo(0,0);
+}
+
+/* ---------- Season ---------- */
+function home(){
+  const mx=Math.max(...S.teams.map(t=>t.points||0),1);
+  const fam={};S.teams.forEach(t=>{fam[t.engine]=(fam[t.engine]||0)+(t.points||0)});
+  app.innerHTML=page(`<h1>Mercedes won the first season of the new rules by 191 points; Ferrari's car was the best in slow corners but lost on the straights.</h1>
+  <p class="mute">A linked hub for the 2026 season. Every team, driver and race has its own page, built from results and lap times, alongside the car and engine explorers.</p>
+  <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.length||24}</b><span>Rounds</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+
+  page(`<div class="grid2"><div class="card"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>
+  <div class="card"><h3>Points by engine family</h3><div class="bars">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const e=S.engines.find(x=>x.name===n)||{};return `<div class="bar"><a href="#engines">${esc(n)}</a><div class="t"><span style="width:${v/1325*100}%;background:${e.colour||"#888"}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
+  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
+}
+
+/* ---------- Teams ---------- */
+function teams(){
+  app.innerHTML=page(`<h1>Teams</h1><div class="grid3">${S.teams.map(t=>`<a class="tile" style="--c:${t.colour}" href="#team-${t.id}"><b>${t.position}. ${esc(t.name)}</b><span>${t.points} pts · ${t.wins} wins · ${esc(t.engine)} engine</span></a>`).join("")}</div>`);
+}
+async function teamPace(){
+  if(S.pace)return S.pace;
+  const keys=raceSessions().filter(s=>s.ingested_at).map(s=>s.session_key);
+  if(!keys.length)return S.pace=[];
+  const [p,sd]=await Promise.all([api(`session_pace?session_key=in.(${keys})&select=*`),api(`session_drivers?session_key=in.(${keys})&select=*`)]);
+  const team=new Map(sd.map(x=>[x.session_key+"-"+x.driver_number,x.team_id]));
+  const out=[];
+  keys.forEach(k=>{const rows=p.filter(r=>r.session_key===k&&r.clean_laps>=8);if(!rows.length)return;const best=Math.min(...rows.map(r=>+r.avg_clean));
+    const byTeam={};rows.forEach(r=>{const t=team.get(k+"-"+r.driver_number);if(!t)return;const g=+r.avg_clean-best;if(byTeam[t]==null||g<byTeam[t])byTeam[t]=g});
+    const m=S.meetings.find(x=>x.meeting_key===S.sessions.find(s=>s.session_key===k).meeting_key);out.push({meeting:m,gaps:byTeam})});
+  return S.pace=out;
+}
+async function team(id){
+  const t=tm(id);document.documentElement.style.setProperty("--team",t.colour);
+  const drv=S.drivers.filter(d=>d.team_id===id);
+  const pace=await teamPace();
+  const ups=S.upgrades.filter(u=>u.team_id===id);
+  const els=S.elements.map(e=>{const x=S.tech.find(r=>r.team_id===id&&r.element===e.id);return x?`<tr><td><a href="#tech-${id}.${e.id}">${esc(e.name)}</a></td><td>${esc(x.detail||x.short)}</td></tr>`:""}).join("");
+  app.innerHTML=page(`<div class="crumb"><a href="#teams">Teams</a></div><span class="tag">${esc(t.engine)} engine</span><h1>${esc(t.name)}</h1><p>${esc(t.summary)}</p>
+  <div class="kpis"><div><b>P${t.position}</b><span>Championship</span></div><div><b>${t.points}</b><span>Points</span></div><div><b>${t.wins}</b><span>Wins</span></div><div><b>${t.poles}</b><span>Poles</span></div></div>`,"hero")+
+  page(`<div class="grid2"><div class="card"><h3>Race pace by round</h3><p class="small mute">Best driver's average clean lap, gap to the fastest car, seconds per lap.</p>${pace.length?`<div class="bars">${pace.map(p=>{const g=p.gaps[id];return `<div class="bar"><a href="#race-${p.meeting.meeting_key}">${esc(p.meeting.name.replace(/ Grand Prix/,""))}</a><div class="t"><span style="width:${g==null?0:Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g==null?"—":g<0.0005?"Fastest":"+"+g.toFixed(2)}</span></div>`}).join("")}</div>`:noTiming}</div>
+  <div class="card"><h3>Drivers</h3>${drv.length?drv.map(d=>`<a class="tile" style="--c:${t.colour};margin-bottom:8px" href="#driver-${d.driver_number}"><b>${esc(d.full_name)}</b><span>#${d.driver_number}${d.points!=null?` · ${d.points} pts`:""}</span></a>`).join(""):noTiming}
+  <h3 style="margin-top:18px">Upgrades</h3>${ups.length?ups.map(u=>`<span class="up">${esc(roundName(u.meeting_key))}: ${esc(u.component)}</span>`).join(""):`<p class="small mute">No upgrade records loaded yet.</p>`}</div></div>
+  <div class="card" style="margin-top:24px"><h3>Car design, part by part</h3><div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>${esc(t.name)}'s solution</th></tr></thead><tbody>${els||`<tr><td colspan="2" class="mute">No team-specific design detail in the coverage reviewed.</td></tr>`}</tbody></table></div></div>`);
+}
+const roundName=k=>{const m=S.meetings.find(x=>x.meeting_key===k);return m?m.name.replace(/ Grand Prix/,""):"Round"};
+
+/* ---------- Drivers ---------- */
+function drivers(){
+  if(!S.drivers.length){app.innerHTML=page(`<h1>Drivers</h1>${noTiming}`);return}
+  app.innerHTML=page(`<h1>Drivers</h1><div class="grid3">${S.drivers.map(d=>{const t=tm(d.team_id);return `<a class="tile" style="--c:${t.colour}" href="#driver-${d.driver_number}"><b>${esc(d.full_name)}</b><span>${esc(t.name)} · #${d.driver_number}${d.points!=null?` · ${d.points} pts`:""}</span></a>`}).join("")}</div>`);
+}
+async function driver(n){
+  const d=S.drivers.find(x=>String(x.driver_number)===n);if(!d){app.innerHTML=page(noTiming);return}
+  const t=tm(d.team_id);document.documentElement.style.setProperty("--team",t.colour);
+  const keys=S.sessions.filter(s=>(s.name==="Race"||s.name==="Qualifying")&&s.ingested_at).map(s=>s.session_key);
+  const [res,pace,sd]=keys.length?await Promise.all([api(`results?session_key=in.(${keys})&select=*`),api(`session_pace?session_key=in.(${keys})&select=*`),api(`session_drivers?session_key=in.(${keys})&select=*`)]):[[],[],[]];
+  const rows=S.meetings.map(m=>{
+    const q=S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Qualifying"),r=S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");
+    const qr=q&&res.find(x=>x.session_key===q.session_key&&x.driver_number===d.driver_number),rr=r&&res.find(x=>x.session_key===r.session_key&&x.driver_number===d.driver_number);
+    let qgap=null;if(q){const mate=sd.find(x=>x.session_key===q.session_key&&x.team_id===d.team_id&&x.driver_number!==d.driver_number);const a=pace.find(x=>x.session_key===q.session_key&&x.driver_number===d.driver_number),b=mate&&pace.find(x=>x.session_key===q.session_key&&x.driver_number===mate.driver_number);if(a&&b)qgap=a.best_lap-b.best_lap}
+    return {m,q:qr?.position,r:rr?.position,pts:rr?.points,st:rr?.status,qgap};
+  });
+  const ahead=rows.filter(x=>x.qgap!=null&&x.qgap<0).length,tot=rows.filter(x=>x.qgap!=null).length;
+  app.innerHTML=page(`<div class="crumb"><a href="#drivers">Drivers</a></div><span class="tag">${esc(t.name)}</span><h1>${esc(d.full_name)}</h1>
+  <div class="kpis"><div><b>${d.points??"—"}</b><span>Points</span></div><div><b>${rows.filter(x=>x.r===1).length}</b><span>Wins</span></div><div><b>${rows.filter(x=>x.r&&x.r<=3).length}</b><span>Podiums</span></div><div><b>${tot?`${ahead}–${tot-ahead}`:"—"}</b><span>Qualifying vs team-mate</span></div></div>`,"hero")+
+  page(keys.length?`<div class="card"><h3>Round by round</h3><div class="scroll"><table class="stack"><thead><tr><th>Round</th><th class="num">Qualified</th><th class="num">Finished</th><th class="num">Points</th><th class="num">Quali gap to team-mate</th></tr></thead><tbody>${rows.map(x=>`<tr><td><a href="#race-${x.m.meeting_key}">${esc(x.m.name.replace(/ Grand Prix/,""))}</a></td><td class="num">${x.q??"—"}</td><td class="num">${x.r??(x.st&&x.st!=="Finished"?x.st:"—")}</td><td class="num">${x.pts??"—"}</td><td class="num">${x.qgap==null?"—":(x.qgap>0?"+":"")+x.qgap.toFixed(3)+"s"}</td></tr>`).join("")}</tbody></table></div></div>`:noTiming);
+}
+
+/* ---------- Races ---------- */
+function races(){
+  if(!S.meetings.length){app.innerHTML=page(`<h1>Races</h1>${noTiming}`);return}
+  app.innerHTML=page(`<h1>Races</h1><div class="grid3">${S.meetings.map(m=>`<a class="tile" href="#race-${m.meeting_key}"><b>${m.round}. ${esc(m.name.replace(/ Grand Prix/,""))}</b><span>${esc(m.circuit||"")} · ${esc(m.date_start||"")}</span></a>`).join("")}</div>`);
+}
+const TYRE={SOFT:"#e2261c",MEDIUM:"#f2c200",HARD:"#d9d7d2",INTERMEDIATE:"#2e9b5e",WET:"#1868db"};
+async function race(key){
+  const m=S.meetings.find(x=>String(x.meeting_key)===key);if(!m){app.innerHTML=page(noTiming);return}
+  const r=S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race"),q=S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Qualifying");
+  const keys=[r,q].filter(s=>s&&s.ingested_at).map(s=>s.session_key);
+  const [res,pace,sd,st]=keys.length?await Promise.all([api(`results?session_key=in.(${keys})&select=*`),api(`session_pace?session_key=in.(${keys})&select=*`),api(`session_drivers?session_key=in.(${keys})&select=*`),r?api(`stints?session_key=eq.${r.session_key}&select=*`):[]]):[[],[],[],[]];
+  const nm=n=>S.drivers.find(d=>d.driver_number===n)||{full_name:"#"+n,acronym:"#"+n};
+  const tid=(k,n)=>sd.find(x=>x.session_key===k&&x.driver_number===n)?.team_id;
+  let body=noTiming;
+  if(keys.length){
+    const rr=r?res.filter(x=>x.session_key===r.session_key).sort((a,b)=>(a.position??99)-(b.position??99)):[];
+    const rp=r?pace.filter(x=>x.session_key===r.session_key&&x.clean_laps>=8).sort((a,b)=>a.avg_clean-b.avg_clean):[];
+    const qp=q?pace.filter(x=>x.session_key===q.session_key).sort((a,b)=>a.best_lap-b.best_lap):[];
+    const laps=Math.max(1,...st.map(s=>s.lap_end||0));
+    body=`<div class="grid2"><div class="card"><h3>Race result</h3><div class="scroll"><table><thead><tr><th class="num">Pos</th><th>Driver</th><th class="num">Grid</th><th class="num">Pts</th></tr></thead><tbody>${rr.map(x=>{const t=tm(tid(r.session_key,x.driver_number));return `<tr><td class="num">${x.position??esc(x.status)}</td><td><span class="dot" style="background:${t.colour}"></span><a href="#driver-${x.driver_number}">${esc(nm(x.driver_number).full_name)}</a></td><td class="num">${x.grid??"—"}</td><td class="num">${x.points??""}</td></tr>`}).join("")}</tbody></table></div></div>
+    <div class="card"><h3>Race pace</h3><p class="small mute">Average clean lap (no pit laps, within 107% of the driver's median), gap to the fastest.</p><div class="bars">${rp.map(x=>{const g=x.avg_clean-rp[0].avg_clean,t=tm(tid(r.session_key,x.driver_number));return `<div class="bar"><a href="#driver-${x.driver_number}">${esc(nm(x.driver_number).acronym)}</a><div class="t"><span style="width:${Math.max(Math.min(g/2,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g<0.0005?fmt(x.avg_clean):"+"+g.toFixed(2)}</span></div>`}).join("")}</div>
+    ${qp.length?`<h3 style="margin-top:20px">Qualifying, best laps</h3><div class="bars">${qp.slice(0,10).map(x=>{const g=x.best_lap-qp[0].best_lap,t=tm(tid(q.session_key,x.driver_number));return `<div class="bar"><a href="#driver-${x.driver_number}">${esc(nm(x.driver_number).acronym)}</a><div class="t"><span style="width:${Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g<0.0005?fmt(x.best_lap):"+"+g.toFixed(3)}</span></div>`}).join("")}</div>`:""}</div></div>
+    ${st.length?`<div class="card" style="margin-top:24px"><h3>Tyre strategy</h3><p class="small mute">Red soft, yellow medium, light hard, green intermediate, blue wet.</p><div class="bars">${rr.map(x=>{const s=st.filter(y=>y.driver_number===x.driver_number).sort((a,b)=>a.stint_number-b.stint_number);return `<div class="bar"><span>${esc(nm(x.driver_number).acronym)}</span><div class="stint">${s.map(y=>`<span title="${esc(y.compound)}" style="width:${((y.lap_end||y.lap_start)-y.lap_start+1)/laps*100}%;background:${TYRE[y.compound]||"#888"}"></span>`).join("")}</div><span class="v">${s.length-1} stop${s.length===2?"":"s"}</span></div>`}).join("")}</div></div>`:""}`;
+  }
+  const ups=S.upgrades.filter(u=>u.meeting_key===m.meeting_key);
+  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(u=>`<span class="up"><span class="dot" style="background:${tm(u.team_id).colour}"></span>${esc(tm(u.team_id).name)}: ${esc(u.component)}</span>`).join("")}</div>`:""));
+}
+
+/* ---------- Car tech ---------- */
+const CAR=`<svg class="dia" viewBox="0 0 400 860" role="img" aria-label="Top view of a 2026 F1 car with clickable parts">
+<rect x="30" y="150" width="58" height="112" rx="16" fill="#222"/><rect x="312" y="150" width="58" height="112" rx="16" fill="#222"/><rect x="24" y="612" width="66" height="122" rx="18" fill="#222"/><rect x="310" y="612" width="66" height="122" rx="18" fill="#222"/>
+<g class="hot" data-el="fl" tabindex="0" role="button" aria-label="Floor edge and rear corner"><path class="shape" d="M120 300 L280 300 L300 330 L308 600 L296 640 L104 640 L92 600 L100 330 Z" fill="var(--car2)"/></g>
+<g class="hot" data-el="dif" tabindex="0" role="button" aria-label="Diffuser"><path class="shape" d="M118 640 L282 640 L276 712 L124 712 Z" fill="var(--car2)"/></g>
+<g class="hot" data-el="sp" tabindex="0" role="button" aria-label="Sidepods"><path class="shape" d="M122 340 Q118 322 140 318 L168 318 L168 590 Q150 600 138 580 Q114 470 122 340 Z M278 340 Q282 322 260 318 L232 318 L232 590 Q250 600 262 580 Q286 470 278 340 Z" fill="var(--car)"/></g>
+<g class="hot" data-el="def" tabindex="0" role="button" aria-label="Deflector array"><path class="shape" d="M96 286 L116 286 L118 336 L98 336 Z M304 286 L284 286 L282 336 L302 336 Z" fill="var(--car)"/></g>
+<path d="M176 120 L224 120 L232 300 L238 560 L226 640 L174 640 L162 560 L168 300 Z" fill="var(--car)" stroke="var(--line)"/><ellipse cx="200" cy="372" rx="24" ry="40" fill="#0d0d0d" opacity=".85"/>
+<g class="hot" data-el="lay" tabindex="0" role="button" aria-label="Layout"><circle class="shape" cx="200" cy="460" r="22" fill="var(--car2)"/></g>
+<g class="hot" data-el="sus" tabindex="0" role="button" aria-label="Suspension"><path class="shape" d="M88 196 L172 178 L172 190 L88 214 Z M312 196 L228 178 L228 190 L312 214 Z M90 664 L166 640 L166 652 L90 682 Z M310 664 L234 640 L234 652 L310 682 Z" fill="var(--car2)"/></g>
+<g class="hot" data-el="fw" tabindex="0" role="button" aria-label="Front wing"><path class="shape" d="M30 60 L370 60 L374 100 L26 100 Z" fill="var(--car)"/><path class="shape" d="M184 60 L216 60 L222 124 L178 124 Z" fill="var(--car2)"/></g>
+<g class="hot" data-el="ex" tabindex="0" role="button" aria-label="Exhaust wing"><rect class="shape" x="186" y="722" width="28" height="30" rx="6" fill="var(--car2)"/></g>
+<g class="hot" data-el="rw" tabindex="0" role="button" aria-label="Rear wing"><path class="shape" d="M96 770 L304 770 L304 820 L96 820 Z" fill="var(--car)"/></g>
+<text x="200" y="44" text-anchor="middle">Front wing</text><text x="200" y="848" text-anchor="middle">Rear wing</text></svg>`;
+function tech(arg){
+  let [tid,el]=(arg||"fer.rw").split(".");if(!S.teams.some(t=>t.id===tid))tid="fer";if(!S.elements.some(e=>e.id===el))el="rw";
+  const t=tm(tid),e=S.elements.find(x=>x.id===el),mine=S.tech.find(r=>r.team_id===tid&&r.element===el);
+  document.documentElement.style.setProperty("--team",t.colour);
+  app.innerHTML=page(`<h1>Car tech</h1><p class="mute">Choose a team, then tap a part of the car. A generic 2026 layout, not any team's actual shape.</p>
+  <div class="chips">${S.teams.map(x=>`<a class="chip" href="#tech-${x.id}.${el}" aria-pressed="${x.id===tid}" style="text-decoration:none"><i style="background:${x.colour}"></i>${esc(x.name)}</a>`).join("")}</div>
+  <div class="explore"><div class="card">${CAR}<div class="ellist">${S.elements.map(x=>`<a href="#tech-${tid}.${x.id}" style="text-decoration:none"><button tabindex="-1" aria-pressed="${x.id===el}">${esc(x.name)}</button></a>`).join("")}</div></div>
+  <div class="card"><span class="tag">${esc(t.name)}</span><h2>${esc(e.name)}</h2><p style="font-size:18px">${esc(mine?.detail||mine?.short||"Not singled out in the technical coverage reviewed.")}</p>
+  <div class="sec"><h3>What this part does</h3><p>${esc(e.what)}</p></div><div class="sec"><h3>What it did to lap time</h3><p>${esc(e.lap_time)}</p></div>
+  <div class="sec"><h3>Every team's solution</h3><ul class="others">${S.teams.map(x=>{const r=S.tech.find(y=>y.team_id===x.id&&y.element===el);return `<li class="${x.id===tid?"cur":""}"><b><span class="dot" style="background:${x.colour}"></span><a href="#team-${x.id}">${esc(x.name)}</a></b><span>${esc(r?.detail||"—")}</span></li>`}).join("")}</ul></div>
+  <div class="sec"><h3>2027 rules</h3><p>${esc(e.rules_2027)}</p><div class="f27"><b>Ferrari's move:</b> ${esc(e.ferrari_2027)}</div></div></div></div>`);
+  document.querySelectorAll(".hot").forEach(g=>{g.classList.toggle("on",g.dataset.el===el);const go=()=>location.hash=`tech-${tid}.${g.dataset.el}`;g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
+}
+
+/* ---------- Engines ---------- */
+const PARTS={ice:"Combustion engine",turbo:"Turbo",mguk:"MGU-K electric motor",es:"Battery",ce:"Control and deployment",cool:"Cooling and packaging"};
+const PU=`<svg class="dia pu" viewBox="0 0 460 420" role="img" aria-label="Power unit diagram with clickable parts">
+<g class="hot" data-pu="ice" tabindex="0" role="button"><rect class="shape" x="130" y="120" width="200" height="150" rx="14"/><text x="230" y="200" text-anchor="middle">Combustion engine</text></g>
+<g class="hot" data-pu="turbo" tabindex="0" role="button"><circle class="shape" cx="390" cy="160" r="46"/><text x="390" y="230" text-anchor="middle">Turbo</text></g>
+<g class="hot" data-pu="mguk" tabindex="0" role="button"><rect class="shape" x="22" y="140" width="88" height="110" rx="44"/><text x="66" y="200" text-anchor="middle">MGU-K</text></g>
+<g class="hot" data-pu="es" tabindex="0" role="button"><rect class="shape" x="130" y="300" width="200" height="70" rx="10"/><text x="230" y="342" text-anchor="middle">Battery</text></g>
+<g class="hot" data-pu="ce" tabindex="0" role="button"><rect class="shape" x="130" y="40" width="200" height="56" rx="10"/><text x="230" y="74" text-anchor="middle">Control and deployment</text></g>
+<g class="hot" data-pu="cool" tabindex="0" role="button"><rect class="shape" x="350" y="250" width="88" height="120" rx="10"/><text x="394" y="392" text-anchor="middle">Cooling</text></g>
+<path d="M110 195 H130 M330 170 H344 M230 270 V300 M230 96 V120" stroke="var(--mute)" stroke-width="3" stroke-dasharray="5 4"/></svg>`;
+function engines(arg){
+  let [mid,part]=(arg||"fer.turbo").split(".");if(!S.engines.some(x=>x.id===mid))mid="fer";if(!PARTS[part])part="turbo";
+  const m=S.engines.find(x=>x.id===mid);document.documentElement.style.setProperty("--team",m.colour);
+  app.innerHTML=page(`<h1>Engines</h1><p class="mute">The FIA ranks engines on the combustion engine alone, so battery and deployment strengths don't show in its ranking.</p>
+  <div class="chips">${S.engines.map(x=>`<a class="chip" style="text-decoration:none" href="#engines-${x.id}.${part}" aria-pressed="${x.id===mid}"><i style="background:${x.colour}"></i>${esc(x.name)}</a>`).join("")}</div>
+  <div class="explore"><div class="card">${PU}<h3 style="margin-top:14px">FIA combustion-engine ranking</h3>${S.engines.map(x=>`<p style="margin:4px 0"><b>${x.fia_rank}. <span style="color:${x.colour}">${esc(x.name)}</span></b> <span class="small mute">${esc(x.band)}</span></p>`).join("")}</div>
+  <div class="card"><span class="tag">${esc(m.name)} · FIA rank ${m.fia_rank} of 5</span><h2>${esc(PARTS[part])}</h2><p style="font-size:18px">${esc(m.parts[part])}</p>
+  <div class="sec"><h3>Overview</h3><p>${esc(m.summary)}</p><p class="small mute">Teams powered: ${esc(m.teams)}.</p></div>
+  <div class="sec"><h3>${esc(PARTS[part])}, all manufacturers</h3><ul class="others">${S.engines.map(x=>`<li class="${x.id===mid?"cur":""}"><b><span class="dot" style="background:${x.colour}"></span>${esc(x.name)}</b><span>${esc(x.parts[part])}</span></li>`).join("")}</ul></div></div></div>`);
+  document.querySelectorAll(".hot").forEach(g=>{g.classList.toggle("on",g.dataset.pu===part);const go=()=>location.hash=`engines-${mid}.${g.dataset.pu}`;g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
+}
+
+/* ---------- Upgrades ---------- */
+function upgrades(){
+  const by={};S.upgrades.forEach(u=>(by[u.meeting_key]=by[u.meeting_key]||[]).push(u));
+  app.innerHTML=page(`<h1>Upgrade timeline</h1><p class="mute">Every package each team declared, by round, from the FIA's car presentation documents.</p>${S.upgrades.length?`<div class="tl">${S.meetings.filter(m=>by[m.meeting_key]).map(m=>`<div class="row card"><div><a href="#race-${m.meeting_key}">${m.round}. ${esc(m.name.replace(/ Grand Prix/,""))}</a></div><div>${by[m.meeting_key].map(u=>`<span class="up"><span class="dot" style="background:${tm(u.team_id).colour}"></span>${esc(tm(u.team_id).name)}: ${esc(u.component)}</span>`).join("")}</div></div>`).join("")}</div>`:`<div class="empty">No upgrade records loaded yet. They come from the FIA's per-race car presentation documents and are added round by round.</div>`}`);
+}
+
+/* ---------- Ferrari 2027 ---------- */
+function ferrari(){
+  document.documentElement.style.setProperty("--team","#dc0000");
+  const pri={rw:1,fl:1,def:1,sp:1,dif:1,ex:1,sus:2,fw:2,lay:2};
+  app.innerHTML=page(`<h1>Ferrari 2027: what the SF-27 has to fix</h1><p>The SF-26 was the best car in slow corners and second in fast ones, but lost 0.4–0.7s a lap at power tracks to a 20–40hp engine deficit and drag, and stopped improving mid-season. The 2027 rules make the combustion engine count for more and take away several of Ferrari's best aero devices.</p>`,"hero")+
+  page(`<div class="grid2"><div class="card"><h3>Engine (Step 2)</h3><ul><li>Build the 2027 engine around the larger turbo and a cooler-running head, with a fallback spec ready for testing.</li><li>Hold the first catch-up upgrade until reliability is proven; aim the second at the power-track run.</li><li>Fix deployment and qualifying software now: it isn't limited by the upgrade allowance.</li><li>Drop work on compression-ratio tricks; from 2027 the ratio is measured hot.</li></ul></div>
+  <div class="card"><h3>Aero (Step 3), by priority</h3>${S.elements.slice().sort((a,b)=>(pri[a.id]||3)-(pri[b.id]||3)).map(e=>`<div class="sec"><b><a href="#tech-fer.${e.id}">${esc(e.name)}</a></b> <span class="small mute">${pri[e.id]===1?"High priority":"Medium priority"}</span><p class="small" style="margin:4px 0">${esc(e.ferrari_2027)}</p></div>`).join("")}</div></div>
+  <p class="small mute" style="margin-top:16px">This plan is analysis based on published reporting, not Ferrari's own programme.</p>`);
+}
+
+boot().catch(e=>{app.innerHTML=page(`<div class="empty">Couldn't reach the database (${esc(e.message)}).</div>`)});
+}
+</script>
+</body>
+</html>
