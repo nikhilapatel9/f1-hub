@@ -1,7 +1,7 @@
 // F1 hub: timing-data ingest from the OpenF1 API (https://openf1.org) into this project's tables.
-// Runs server-side on Supabase. Not deployed until the owner approves it.
+// Runs server-side on Supabase (deployed with the owner's approval, Dec 2026).
 //
-// Calls (POST, header x-ingest-key: <INGEST_KEY secret>):
+// Calls (POST, header x-ingest-key: the key in private.config, read via public.ingest_key()):
 //   {"action":"meetings","year":2026}  -> loads meetings and their sessions
 //   {"action":"session","session_key":N} -> loads drivers, results, grid, laps and stints for one session
 //   {"action":"next"}                  -> loads the next session not yet ingested (used by the schedule)
@@ -99,16 +99,23 @@ async function session(key: number) {
 }
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-ingest-key") !== Deno.env.get("INGEST_KEY")) return new Response("forbidden", { status: 403 });
+  const { data: key } = await db.rpc("ingest_key");
+  if (!key || req.headers.get("x-ingest-key") !== key) return new Response("forbidden", { status: 403 });
   try {
     const body = await req.json().catch(() => ({}));
     let out: unknown;
     if (body.action === "meetings") out = await meetings(body.year ?? 2026);
     else if (body.action === "session") out = await session(Number(body.session_key));
     else {
-      const { data } = await db.from("sessions").select("session_key").is("ingested_at", null)
+      const { data } = await db.from("sessions").select("session_key").is("ingested_at", null).is("ingest_error", null)
         .lt("date_start", new Date().toISOString()).order("date_start").limit(1);
-      out = data?.length ? await session(data[0].session_key) : { done: true };
+      if (!data?.length) out = { done: true };
+      else {
+        const k = data[0].session_key;
+        // A session that fails is marked, so the schedule moves on instead of retrying it forever.
+        try { out = await session(k); }
+        catch (e) { await db.from("sessions").update({ ingest_error: String(e).slice(0, 500) }).eq("session_key", k); throw e; }
+      }
     }
     return Response.json(out);
   } catch (e) {

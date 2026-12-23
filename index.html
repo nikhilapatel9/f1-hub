@@ -104,6 +104,8 @@ svg.dia text{font:600 12px "Titillium Web",sans-serif;fill:var(--mute);pointer-e
 const C=window.F1_CONFIG||{};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api=p=>fetch(C.supabaseUrl+"/rest/v1/"+p,{headers:{apikey:C.supabaseKey}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+// The database returns at most 1000 rows per request, so page through larger sets.
+async function apiAll(p){let out=[],o=0;for(;;){const rows=await api(`${p}&limit=1000&offset=${o}`);out=out.concat(rows);if(rows.length<1000)return out;o+=1000}}
 const $=i=>document.getElementById(i);
 const app=$("app");
 const S={};
@@ -111,13 +113,19 @@ const fmt=s=>{if(s==null)return"—";const m=Math.floor(s/60),x=(s-m*60).toFixed
 const tm=id=>S.teams.find(t=>t.id===id)||{name:"—",colour:"#888"};
 
 async function boot(){
-  const [teams,elements,tech,engines,meetings,sessions,drivers,upgrades]=await Promise.all([
-    api("teams?select=*&order=position"),api("elements?select=*&order=sort"),api("tech?select=*"),api("engines?select=*&order=fia_rank"),
-    api("meetings?select=*&order=round"),api("sessions?select=*&order=date_start"),api("drivers?select=*&order=points.desc.nullslast"),
-    api("upgrades?select=*&order=meeting_key")]);
+  const [teams,elements,tech,engines,meetings,sessions,drivers,upgrades,stand,run]=await Promise.all([
+    api("teams?select=*&order=position"),api("elements?select=*&order=sort"),apiAll("tech?select=*"),api("engines?select=*&order=fia_rank"),
+    api("meetings?select=*&order=round"),api("sessions?select=*&order=date_start"),api("drivers?select=*"),
+    apiAll("upgrades?select=*&order=meeting_key"),api("driver_standings?select=*"),api("rounds_run?select=meeting_key")]);
+  const st=new Map(stand.map(x=>[x.driver_number,x]));
+  drivers.forEach(d=>{const x=st.get(d.driver_number);d.points=x?+x.points:null;d.wins=x?.wins||0;d.podiums=x?.podiums||0;d.races=x?.races||0});
+  drivers.sort((a,b)=>(b.points??-1)-(a.points??-1));
+  const ran=new Set(run.map(x=>x.meeting_key));
+  // A round whose race was loaded but has no results didn't run (e.g. a cancelled event).
+  meetings.forEach(m=>{const r=sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");m.ran=ran.has(m.meeting_key);m.cancelled=!!(r&&r.ingested_at&&!m.ran)});
   Object.assign(S,{teams,elements,tech,engines,meetings,sessions,drivers,upgrades});
   const ing=sessions.filter(s=>s.ingested_at).length;
-  $("status").textContent=meetings.length?`${meetings.length} rounds, ${ing} of ${sessions.length} sessions loaded with lap data.`:"Timing data (results, laps, stints) has not been loaded yet.";
+  $("status").textContent=meetings.length?`${ran.size} rounds with race results; ${ing} of ${sessions.length} sessions loaded with lap data${ing<sessions.length?" (loading continues automatically)":""}.`:"Timing data (results, laps, stints) has not been loaded yet.";
   addEventListener("hashchange",route);route();
 }
 const raceSessions=()=>S.sessions.filter(s=>s.name==="Race");
@@ -139,9 +147,10 @@ function route(){
 function home(){
   const mx=Math.max(...S.teams.map(t=>t.points||0),1);
   const fam={};S.teams.forEach(t=>{fam[t.engine]=(fam[t.engine]||0)+(t.points||0)});
-  app.innerHTML=page(`<h1>Mercedes won the first season of the new rules by 191 points; Ferrari's car was the best in slow corners but lost on the straights.</h1>
+  const [t1,t2]=S.teams;
+  app.innerHTML=page(`<h1>${esc(t1.name)} won the first season of the new rules by ${t1.points-t2.points} points; Ferrari's car was the best in slow corners but lost on the straights.</h1>
   <p class="mute">A linked hub for the 2026 season. Every team, driver and race has its own page, built from results and lap times, alongside the car and engine explorers.</p>
-  <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.length||24}</b><span>Rounds</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+
+  <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.filter(m=>m.ran).length||"—"}</b><span>Rounds with results</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+
   page(`<div class="grid2"><div class="card"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Points by engine family</h3><div class="bars">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const e=S.engines.find(x=>x.name===n)||{};return `<div class="bar"><a href="#engines">${esc(n)}</a><div class="t"><span style="width:${v/1325*100}%;background:${e.colour||"#888"}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
   <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
@@ -155,7 +164,7 @@ async function teamPace(){
   if(S.pace)return S.pace;
   const keys=raceSessions().filter(s=>s.ingested_at).map(s=>s.session_key);
   if(!keys.length)return S.pace=[];
-  const [p,sd]=await Promise.all([api(`session_pace?session_key=in.(${keys})&select=*`),api(`session_drivers?session_key=in.(${keys})&select=*`)]);
+  const [p,sd]=await Promise.all([apiAll(`session_pace?session_key=in.(${keys})&select=*`),apiAll(`session_drivers?session_key=in.(${keys})&select=*`)]);
   const team=new Map(sd.map(x=>[x.session_key+"-"+x.driver_number,x.team_id]));
   const out=[];
   keys.forEach(k=>{const rows=p.filter(r=>r.session_key===k&&r.clean_laps>=8);if(!rows.length)return;const best=Math.min(...rows.map(r=>+r.avg_clean));
@@ -171,10 +180,18 @@ async function team(id){
   const els=S.elements.map(e=>{const x=S.tech.find(r=>r.team_id===id&&r.element===e.id);return x?`<tr><td><a href="#tech-${id}.${e.id}">${esc(e.name)}</a></td><td>${esc(x.detail||x.short)}</td></tr>`:""}).join("");
   app.innerHTML=page(`<div class="crumb"><a href="#teams">Teams</a></div><span class="tag">${esc(t.engine)} engine</span><h1>${esc(t.name)}</h1><p>${esc(t.summary)}</p>
   <div class="kpis"><div><b>P${t.position}</b><span>Championship</span></div><div><b>${t.points}</b><span>Points</span></div><div><b>${t.wins}</b><span>Wins</span></div><div><b>${t.poles}</b><span>Poles</span></div></div>`,"hero")+
-  page(`<div class="grid2"><div class="card"><h3>Race pace by round</h3><p class="small mute">Best driver's average clean lap, gap to the fastest car, seconds per lap.</p>${pace.length?`<div class="bars">${pace.map(p=>{const g=p.gaps[id];return `<div class="bar"><a href="#race-${p.meeting.meeting_key}">${esc(p.meeting.name.replace(/ Grand Prix/,""))}</a><div class="t"><span style="width:${g==null?0:Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g==null?"—":g<0.0005?"Fastest":"+"+g.toFixed(2)}</span></div>`}).join("")}</div>`:noTiming}</div>
+  page(`${pace.length?trackTypes(pace,id,t.colour):""}<div class="grid2"><div class="card"><h3>Race pace by round</h3><p class="small mute">Best driver's average clean lap, gap to the fastest car, seconds per lap.</p>${pace.length?`<div class="bars">${pace.map(p=>{const g=p.gaps[id];return `<div class="bar"><a href="#race-${p.meeting.meeting_key}">${esc(p.meeting.name.replace(/ Grand Prix/,""))}</a><div class="t"><span style="width:${g==null?0:Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g==null?"—":g<0.0005?"Fastest":"+"+g.toFixed(2)}</span></div>`}).join("")}</div>`:noTiming}</div>
   <div class="card"><h3>Drivers</h3>${drv.length?drv.map(d=>`<a class="tile" style="--c:${t.colour};margin-bottom:8px" href="#driver-${d.driver_number}"><b>${esc(d.full_name)}</b><span>#${d.driver_number}${d.points!=null?` · ${d.points} pts`:""}</span></a>`).join(""):noTiming}
   <h3 style="margin-top:18px">Upgrades</h3>${ups.length?ups.map(u=>`<span class="up">${esc(roundName(u.meeting_key))}: ${esc(u.component)}</span>`).join(""):`<p class="small mute">No upgrade records loaded yet.</p>`}</div></div>
   <div class="card" style="margin-top:24px"><h3>Car design, part by part</h3><div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>${esc(t.name)}'s solution</th></tr></thead><tbody>${els||`<tr><td colspan="2" class="mute">No team-specific design detail in the coverage reviewed.</td></tr>`}</tbody></table></div></div>`);
+}
+// Average race-pace gap by track type, for this team against the other top teams.
+function trackTypes(pace,id,colour){
+  const types=["Power","High-speed","Slow / high downforce","Balanced"];
+  const avg=(tid,ty)=>{const g=pace.filter(p=>p.meeting.track_type===ty&&p.gaps[tid]!=null).map(p=>p.gaps[tid]);return g.length?g.reduce((a,b)=>a+b,0)/g.length:null};
+  const cmp=[...new Set([id,"mer","fer","rbr","mcl"])];
+  const mx=Math.max(0.3,...types.flatMap(ty=>cmp.map(t=>avg(t,ty)||0)));
+  return `<div class="card" style="margin-bottom:24px"><h3>Race pace by track type</h3><p class="small mute">Average gap to the fastest car per lap, by kind of circuit. Lower is better.</p><div class="grid2">${types.map(ty=>`<div><b>${ty}</b><div class="bars">${cmp.map(t=>{const v=avg(t,ty),c=tm(t);return `<div class="bar"><span style="${t===id?"font-weight:700":""}">${esc(c.name)}</span><div class="t"><span style="width:${v==null?0:Math.max(v/mx*100,1.5)}%;background:${c.colour}"></span></div><span class="v">${v==null?"—":"+"+v.toFixed(2)}</span></div>`}).join("")}</div></div>`).join("")}</div></div>`;
 }
 const roundName=k=>{const m=S.meetings.find(x=>x.meeting_key===k);return m?m.name.replace(/ Grand Prix/,""):"Round"};
 
@@ -187,7 +204,13 @@ async function driver(n){
   const d=S.drivers.find(x=>String(x.driver_number)===n);if(!d){app.innerHTML=page(noTiming);return}
   const t=tm(d.team_id);document.documentElement.style.setProperty("--team",t.colour);
   const keys=S.sessions.filter(s=>(s.name==="Race"||s.name==="Qualifying")&&s.ingested_at).map(s=>s.session_key);
-  const [res,pace,sd]=keys.length?await Promise.all([api(`results?session_key=in.(${keys})&select=*`),api(`session_pace?session_key=in.(${keys})&select=*`),api(`session_drivers?session_key=in.(${keys})&select=*`)]):[[],[],[]];
+  let res=[],pace=[],sd=[];
+  if(keys.length){
+    // Only this driver's results, and pace for this driver and whoever partnered them each weekend.
+    [res,sd]=await Promise.all([apiAll(`results?session_key=in.(${keys})&driver_number=eq.${d.driver_number}&select=*`),apiAll(`session_drivers?session_key=in.(${keys})&team_id=eq.${d.team_id}&select=*`)]);
+    const nums=[...new Set([d.driver_number,...sd.map(x=>x.driver_number)])];
+    pace=await apiAll(`session_pace?session_key=in.(${keys})&driver_number=in.(${nums})&select=*`);
+  }
   const rows=S.meetings.map(m=>{
     const q=S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Qualifying"),r=S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");
     const qr=q&&res.find(x=>x.session_key===q.session_key&&x.driver_number===d.driver_number),rr=r&&res.find(x=>x.session_key===r.session_key&&x.driver_number===d.driver_number);
@@ -203,7 +226,18 @@ async function driver(n){
 /* ---------- Races ---------- */
 function races(){
   if(!S.meetings.length){app.innerHTML=page(`<h1>Races</h1>${noTiming}`);return}
-  app.innerHTML=page(`<h1>Races</h1><div class="grid3">${S.meetings.map(m=>`<a class="tile" href="#race-${m.meeting_key}"><b>${m.round}. ${esc(m.name.replace(/ Grand Prix/,""))}</b><span>${esc(m.circuit||"")} · ${esc(m.date_start||"")}</span></a>`).join("")}</div>`);
+  app.innerHTML=page(`<h1>Races</h1><div class="grid3">${S.meetings.map(m=>`<a class="tile" href="#race-${m.meeting_key}" style="${m.cancelled?"opacity:.55":""}"><b>${m.round}. ${esc(m.name.replace(/ Grand Prix/,""))}</b><span>${esc(m.circuit||"")} · ${esc(m.date_start||"")} · ${m.cancelled?"Did not run":esc(m.track_type||"")}</span></a>`).join("")}</div>`);
+}
+// Lap times through the race for the top finishers; pit, safety-car and outlier laps are left out.
+function lapChart(laps,nums,label,colour){
+  const ok=laps.filter(l=>l.lap_duration&&!l.is_pit_out);if(ok.length<10)return"";
+  const sorted=ok.map(l=>+l.lap_duration).sort((a,b)=>a-b),med=sorted[Math.floor(sorted.length/2)];
+  const use=ok.filter(l=>l.lap_duration<=med*1.06);
+  const W=900,H=300,P=44,maxLap=Math.max(...use.map(l=>l.lap_number)),lo=Math.min(...use.map(l=>+l.lap_duration)),hi=Math.max(...use.map(l=>+l.lap_duration));
+  const x=n=>P+(n-1)/(Math.max(maxLap-1,1))*(W-P-10),y=v=>10+(v-lo)/(Math.max(hi-lo,0.1))*(H-40);
+  const ticks=[lo,(lo+hi)/2,hi];
+  const lines=nums.map(n=>{const pts=use.filter(l=>l.driver_number===n).map(l=>`${x(l.lap_number).toFixed(1)},${y(+l.lap_duration).toFixed(1)}`);return pts.length?`<polyline fill="none" stroke="${colour(n)}" stroke-width="2" points="${pts.join(" ")}"/>`:""}).join("");
+  return `<div class="card" style="margin-top:24px"><h3>Lap times, top six</h3><p class="small mute">Faster laps are higher. Pit laps and laps more than 6% off the typical pace (safety cars, traffic) are left out.</p><div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto">${ticks.map(v=>`<line x1="${P}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`).join("")}${lines}<text x="${W-10}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">Lap ${maxLap}</text></svg></div><p class="small">${nums.map(n=>`<span style="margin-right:12px"><span class="dot" style="background:${colour(n)}"></span>${esc(label(n))}</span>`).join("")}</p></div>`;
 }
 const TYRE={SOFT:"#e2261c",MEDIUM:"#f2c200",HARD:"#d9d7d2",INTERMEDIATE:"#2e9b5e",WET:"#1868db"};
 async function race(key){
@@ -224,6 +258,12 @@ async function race(key){
     ${qp.length?`<h3 style="margin-top:20px">Qualifying, best laps</h3><div class="bars">${qp.slice(0,10).map(x=>{const g=x.best_lap-qp[0].best_lap,t=tm(tid(q.session_key,x.driver_number));return `<div class="bar"><a href="#driver-${x.driver_number}">${esc(nm(x.driver_number).acronym)}</a><div class="t"><span style="width:${Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g<0.0005?fmt(x.best_lap):"+"+g.toFixed(3)}</span></div>`}).join("")}</div>`:""}</div></div>
     ${st.length?`<div class="card" style="margin-top:24px"><h3>Tyre strategy</h3><p class="small mute">Red soft, yellow medium, light hard, green intermediate, blue wet.</p><div class="bars">${rr.map(x=>{const s=st.filter(y=>y.driver_number===x.driver_number).sort((a,b)=>a.stint_number-b.stint_number);return `<div class="bar"><span>${esc(nm(x.driver_number).acronym)}</span><div class="stint">${s.map(y=>`<span title="${esc(y.compound)}" style="width:${((y.lap_end||y.lap_start)-y.lap_start+1)/laps*100}%;background:${TYRE[y.compound]||"#888"}"></span>`).join("")}</div><span class="v">${s.length-1} stop${s.length===2?"":"s"}</span></div>`}).join("")}</div></div>`:""}`;
   }
+  if(r&&r.ingested_at&&keys.length){
+    const top=res.filter(x=>x.session_key===r.session_key&&x.position).sort((a,b)=>a.position-b.position).slice(0,6).map(x=>x.driver_number);
+    if(top.length){const laps=await apiAll(`laps?session_key=eq.${r.session_key}&driver_number=in.(${top})&select=driver_number,lap_number,lap_duration,is_pit_out&order=lap_number`);
+      body+=lapChart(laps,top,n=>nm(n).acronym,n=>tm(tid(r.session_key,n)).colour)}
+  }
+  if(m.cancelled)body=`<div class="empty">This round is on the calendar data but has no race results, so it didn't run.</div>`;
   const ups=S.upgrades.filter(u=>u.meeting_key===m.meeting_key);
   app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(u=>`<span class="up"><span class="dot" style="background:${tm(u.team_id).colour}"></span>${esc(tm(u.team_id).name)}: ${esc(u.component)}</span>`).join("")}</div>`:""));
 }
