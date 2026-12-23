@@ -1,5 +1,5 @@
 -- F1 hub: Supabase schema (project: f1-hub, ffmnpbdzriimujzwgoym). Applied as migrations; kept here for reference.
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 create extension if not exists pg_cron;
 
 -- Curated: teams, car parts and engine detail (seeded from the aero and engine atlas)
