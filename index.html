@@ -529,21 +529,25 @@ async function trackData(ck){
 }
 
 async function track(arg){
-  const [ckS,mode0,secS,yS]=(arg||"").split(".");const ck=+ckS;
+  const [ckS,mode0,secS,yS,cS]=(arg||"").split(".");const ck=+ckS;
   const D=await trackData(ck);
   const m26=D.ms.filter(m=>m.season===2026).pop()||D.ms[D.ms.length-1];
   if(!m26){app.innerHTML=page(`<div class="empty">Unknown circuit.</div>`);return}
   const mode=["sectors","speed","lines"].includes(mode0)?mode0:"sectors",sec=secS===""||secS==null?null:+secS;
   const ref=D.tr[0];
   const lineYear=+yS||ref?.season;
-  const href=(md,s=sec,y=lineYear)=>`#track-${ck}.${md}.${s??""}.${y||""}`;
+  const href=(md,s=sec,y=yS||lineYear,c="")=>`#track-${ck}.${md}.${s??""}.${y||""}.${c}`;
+  // Corners: slowest points (local speed minima) on the reference lap.
+  const corners=[];if(ref){for(let i=3;i<ref.pts.length-3;i++){const v=ref.pts[i][2];if(v!=null&&ref.pts.slice(i-3,i+4).every(p=>p[2]==null||p[2]>=v)&&v<240&&!corners.some(j=>Math.abs(j-i)<8))corners.push(i)}}
+  const corner=cS!==undefined&&cS!==""?+cS:null;
+  const near=(P,c,r=1800)=>P.filter(p=>Math.hypot(p[0]-ref.pts[c][0],p[1]-ref.pts[c][1])<r);
   const head=page(`<div class="crumb"><a href="#tracks">Tracks</a></div><h1>${esc(rname(m26).replace(" GP"," Grand Prix"))}</h1><p class="mute">${esc(m26.circuit||"")} · ${esc(m26.country||"")}${m26.track_type?` · ${esc(m26.track_type)} circuit`:""} · seasons with data: ${D.yrs.join(", ")}</p>${m26.season===2026?`<p><a href="#race-${m26.meeting_key}">2026 race page →</a></p>`:""}`,"hero");
   if(!ref){app.innerHTML=head+page(`<div class="empty">This circuit's lap traces haven't loaded yet. They load one qualifying session a minute, newest first; check back shortly.</div>${sectorTable(D,sec??0)}`);return}
 
   const W=1000,H=640;
   // Zoom to the selected sector in racing-line mode, otherwise show the full lap.
-  const focus=mode==="lines"&&sec!=null?secPts(ref,sec):ref.pts;
-  const pr=projector(focus,W,H,mode==="lines"&&sec!=null?60:40);
+  const focus=mode==="lines"&&corner!=null?near(ref.pts,corner):mode==="lines"&&sec!=null?secPts(ref,sec):ref.pts;
+  const pr=projector(focus,W,H,mode==="lines"&&(sec!=null||corner!=null)?60:40);
   const full=ref.pts.map(pr);
   const [i1,i2]=splitIdx(ref);
   const segs=[full.slice(0,i1+1),full.slice(i1,i2+1),full.slice(i2)];
@@ -564,18 +568,20 @@ async function track(arg){
     const ls=D.tr.filter(t=>t.season===lineYear).slice(0,3);
     const poles=D.yrs.map(y=>D.tr.find(t=>t.season===y)).filter(Boolean);
     const set=yS==="all"?poles:ls;
-    const cols=yS==="all"?["#7a8088","#2b8cff","#f2c200","#e2261c"]:set.map((t,i)=>tm(t.team).colour);
+    const cols=yS==="all"?["#9aa0a6","#2b8cff","#f2c200","#e2261c"]:["#ffffff","#2b8cff","#f2c200"];
     const dash=i=>yS==="all"?"":["","10 6","3 5"][i]||"";
     if(sec!=null)body+=`<path d="${smoothPath(segs[sec])}" stroke="${SECC[sec]}" class="tsec" opacity=".25"/>`;
-    body+=set.map((t,i)=>{const P=(sec==null?t.pts:secPts(t,sec)).map(pr);return `<path d="${smoothPath(P)}" fill="none" stroke="${cols[i%cols.length]}" stroke-width="${sec==null?2.5:3}" stroke-dasharray="${dash(i)}" stroke-linecap="round"/>`}).join("");
+    body+=set.map((t,i)=>{const P=(corner!=null?t.pts:sec==null?t.pts:secPts(t,sec)).map(pr);return `<path d="${smoothPath(P)}" fill="none" stroke="${cols[i%cols.length]}" stroke-width="${corner!=null?4:sec==null?2.5:3}" stroke-dasharray="${dash(i)}" stroke-linecap="round"/>`}).join("");
+    if(corner!=null){const c=pr(ref.pts[corner]);body+=`<g class="apex"><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="7"/></g>`;set.forEach((t,i)=>{const Q=near(t.pts,corner);const k=Q.reduce((b,p)=>p[2]!=null&&(b==null||p[2]<b[2])?p:b,null);if(k){const q=pr(k);body+=`<g class="apex"><text x="${(q[0]+12).toFixed(1)}" y="${(q[1]+18*i-10).toFixed(1)}" fill="${cols[i]}" style="fill:${cols[i]}">${k[2]} km/h</text></g>`}})}
     // speed vs distance chart for the same laps
-    const prof=set.map(t=>{const P=sec==null?t.pts:secPts(t,sec);let d=0;return P.map((p,i)=>{if(i)d+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])/10;return [d,p[2],p[5]]})});
+    const prof=set.map(t=>{const P=corner!=null?near(t.pts,corner):sec==null?t.pts:secPts(t,sec);let d=0;return P.map((p,i)=>{if(i)d+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])/10;return [d,p[2],p[5]]})});
     const dmax=Math.max(...prof.map(p=>p[p.length-1]?.[0]||0),1),vmax=Math.max(...prof.flat().map(p=>p[1]||0),100),vmin=Math.min(...prof.flat().map(p=>p[1]??999));
     const CW=1000,CH=260,X=d=>50+d/dmax*(CW-70),Y=v=>CH-30-(v-vmin+10)/(vmax-vmin+20)*(CH-50);
     const chart=`<svg class="spd" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Speed against distance"><g class="ax">${[0,.25,.5,.75,1].map(f=>`<line x1="${X(f*dmax)}" x2="${X(f*dmax)}" y1="12" y2="${CH-30}"/><text x="${X(f*dmax)}" y="${CH-10}" text-anchor="middle">${Math.round(f*dmax)} m</text>`).join("")}${[vmin,(vmin+vmax)/2,vmax].map(v=>`<text x="44" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join("")}</g>${prof.map((p,i)=>`<polyline fill="none" stroke="${cols[i%cols.length]}" stroke-width="2.2" stroke-dasharray="${dash(i)}" points="${p.filter(q=>q[1]!=null).map(q=>`${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")}"/>`).join("")}</svg>`;
     lineInfo=`<div class="chips">${D.yrs.filter(y=>D.tr.some(t=>t.season===y)).map(y=>`<a class="chip" aria-pressed="${String(y)===String(yS||lineYear)&&yS!=="all"}" href="${href("lines",sec,y)}">${y} top 3</a>`).join("")}<a class="chip" aria-pressed="${yS==="all"}" href="${href("lines",sec,"all")}">Pole laps by year</a></div>
+    <div class="chips"><span class="small mute" style="align-self:center">Zoom to a corner (apex speed on the reference lap):</span>${corners.filter(i=>{if(sec==null)return true;const [a,b]=splitIdx(ref);return sec===0?i<=a:sec===1?i>a&&i<=b:i>b}).map((i,n)=>`<a class="chip" aria-pressed="${corner===i}" href="${href("lines",sec,yS||lineYear,corner===i?"":i)}">${ref.pts[i][2]} km/h</a>`).join("")}</div>
     <div class="legend">${set.map((t,i)=>`<span><i class="sw" style="background:${cols[i%cols.length]}"></i>${t.season} ${esc(t.acr)} (${esc(tm(t.team).name)}) · ${fmt(+t.lap_time)}</span>`).join("")}</div>
-    <h3 style="margin-top:18px">Speed through ${sec==null?"the lap":SECN[sec].toLowerCase()}, km/h</h3>${chart}
+    <h3 style="margin-top:18px">Speed through ${corner!=null?"this corner":sec==null?"the lap":SECN[sec].toLowerCase()}, km/h</h3>${chart}
     <p class="small mute">Lines are drawn from position samples about four times a second (roughly every 15–20m at speed), smoothed between samples. Differences of a car's width or less aren't reliable; braking points, apex speeds and where each driver gets back on the power are.</p>`;
   }
   // start/finish marker and direction
@@ -602,7 +608,8 @@ function sectorTable(D,sec,ref){
       const nm=x=>{const d=D.dr.find(z=>z.season===y&&z.driver_number===x.driver_number);return d?.acronym||"#"+x.driver_number};
       const t=D.tr.find(z=>z.season===y);let mn="—",mx="—";if(t){const P=secPts(t,s).map(p=>p[2]).filter(v=>v!=null);if(P.length){mn=Math.min(...P);mx=Math.max(...P)}}
       const fr=tr.findIndex(e=>e[0]==="fer");
-      return `<tr><td><b>${y}</b></td><td>${best?`${fmtS(best[k])} <span class="mute">${esc(nm(best))}, ${esc(tm(best.team_id).name)}</span>`:"—"}</td><td>${fer&&best?(fer===best?"Fastest":`+${(fer[k]-best[k]).toFixed(3)}`):"—"}</td><td>${tr.length?`${fmtS(tr[0][1])} <span class="mute">${esc(tm(tr[0][0]).name)}</span>`:"—"}</td><td>${fr>=0?(fr===0?"Fastest":`+${(tr[fr][1]-tr[0][1]).toFixed(3)} (P${fr+1})`):"—"}</td><td>${mn}–${mx}</td></tr>`;
+      if(mn!=="—"&&false)mn="";
+      return `<tr><td><b>${y}</b></td><td>${best?`${fmtS(best[k])} <span class="mute">${esc(nm(best))}, ${esc(tm(best.team_id).name)}</span>`:"—"}</td><td>${fer&&best?(fer===best?"Fastest":`+${(fer[k]-best[k]).toFixed(3)}`):"—"}</td><td>${tr.length?`${fmtS(tr[0][1])} <span class="mute">${esc(tm(tr[0][0]).name)}</span>`:"—"}</td><td>${fr>=0?(fr===0?"Fastest":`+${(tr[fr][1]-tr[0][1]).toFixed(3)} (P${fr+1})`):"—"}</td><td>${mn==="—"?"—":`${mn}–${mx}`}</td></tr>`;
     }).join("");
     return `<div class="card" style="margin-bottom:18px;border-top:4px solid ${SECC[s]}"><h3>${SECN[s]}</h3><div class="scroll"><table class="stack"><thead><tr><th>Season</th><th>Fastest in qualifying</th><th>Ferrari gap</th><th>Best race pace (team avg)</th><th>Ferrari in race</th><th>Speed range, km/h</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }).join("");
