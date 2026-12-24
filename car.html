@@ -35,6 +35,13 @@
 <aside class="info" id="info" aria-live="polite"></aside>
 <div class="views"><button data-v="34">3/4</button><button data-v="side">Side</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="rear">Rear</button></div>
 <div class="hint">Drag to rotate · scroll to zoom · select a part</div>
+<script>
+// Show any start-up failure instead of leaving "Loading" on screen.
+const fail=m=>{const l=document.getElementById("load");if(l)l.textContent=m};
+addEventListener("error",e=>fail("The 3D view couldn't start: "+(e.message||"script failed to load")),true);
+addEventListener("unhandledrejection",e=>fail("The 3D view couldn't start: "+(e.reason&&e.reason.message||e.reason)));
+setTimeout(()=>{if(document.getElementById("load"))fail("The 3D view is taking too long to start. Your browser may not support WebGL.")},15000);
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="config.js"></script>
 <script type="module">
