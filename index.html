@@ -259,6 +259,8 @@ p.big{font-size:20px;margin:4px 0}p.big b{font-size:40px;font-weight:900;color:v
  .kc{width:100%;height:auto;display:block;background:#0f1114}.kc-edge{fill:none;stroke:#e8e8e8;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}.kc-road{fill:none;stroke:#3a3f47;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.kc-brake{fill:none;stroke:#e10600;stroke-width:22;stroke-linecap:butt;opacity:.55}.kc-mid{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;opacity:.35}.kc-arrow{fill:#fff}.kc-apex circle{fill:#f2c200;stroke:#0f1114;stroke-width:2}.kc-apex text{font:800 11px var(--disp);fill:#0f1114}
 .kc-big .kc{max-height:60vh}.kc-card{text-decoration:none;color:inherit;display:block}.kc-card h3{margin:0 0 8px}.kc-rank{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--red);color:#fff;margin-right:8px;font-size:15px}
 .kc-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-top:10px}.kc-stats div{background:var(--card,#fff);padding:8px 10px}.kc-stats b{display:block;font:800 20px var(--disp)}.kc-stats span{font-size:12px;color:var(--mute)}
+.vd{border-left:4px solid var(--line);padding:4px 0 6px 12px;margin:12px 0}.vd-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vd-s{font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;color:#fff}.vd-worked{background:#1f9d55}.vd-mixed{background:#b7791f}.vd-didnot{background:#c0392b}
+.vd-data{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin-top:6px}.vd-data>div{background:var(--card,#fff);padding:8px 10px}.vd-data span{display:block;font-size:12px;color:var(--mute)}.vd-data b{font:800 18px var(--disp)}.vd-data p{grid-column:1/-1;background:var(--card,#fff);margin:0;padding:6px 10px}.vd-up{color:#1f9d55!important;font-weight:700}.vd-down{color:#c0392b!important;font-weight:700}
 .ptl{list-style:none;padding:0;margin:8px 0 0;border-left:3px solid var(--team);}.ptl li{padding:0 0 12px 14px;position:relative}.ptl li:before{content:"";position:absolute;left:-7px;top:6px;width:11px;height:11px;background:var(--team)}.ptl-r{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.ptl-u{font-size:15px;margin-top:4px}.ptl-k{display:inline-block;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;margin-right:6px;background:var(--line);color:var(--ink,#222)}.ptl-k.k-evolution{background:var(--team);color:#fff}
 .h2h{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.h2hn b{font-family:var(--disp);font-size:22px}.h2hn span{display:block;font-size:13px;color:var(--mute)}.h2hn a{text-decoration:none}.h2hn.r{text-align:right}
 .h2hr{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;align-items:center;margin:6px 0;position:relative}.h2hr .v:last-of-type{text-align:right}.h2hr small{grid-column:1/-1;text-align:center;margin-top:-4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
@@ -591,6 +593,27 @@ function partTimeline(tid,el){
   const ev=ups.filter(u=>u.kind==="evolution").length;
   return `<p class="small mute">${ups.length} declaration${ups.length>1?"s":""} across ${by.size} round${by.size>1?"s":""}: ${ev} design change${ev===1?"":"s"}, ${ups.length-ev} track-specific or reliability.</p><ol class="ptl">${[...by].map(([mk,us])=>{const m=S.meetings.find(x=>x.meeting_key===mk);return `<li><a class="ptl-r" href="#race-${mk}">${m?`R${m.round??"–"} ${esc(rname(m).replace(" GP",""))}`:"Round"}</a>${us.map(u=>`<div class="ptl-u"><span class="ptl-k k-${esc(u.kind)}">${KIND_LBL[u.kind]||esc(u.kind||"")}</span><b>${esc(u.component||"")}</b> ${esc(u.description||"")}${u.source?` <a class="small" href="${esc(u.source)}" target="_blank" rel="noopener">FIA ↗</a>`:""}</div>`).join("")}</li>`}).join("")}</ol>`;
 }
+
+// Journalists' verdicts on upgrade packages, checked against the timing data:
+// the team's gap to the fastest car in the 3 races before the package vs the race it arrived and the 2 after.
+const VD={};
+async function verdictsFor(tid,el){
+  if(!VD.all)VD.all=await api("verdicts?select=*").catch(()=>[]);
+  const vs=VD.all.filter(v=>v.team_id===tid&&(v.elements||[]).includes(el));
+  if(!vs.length)return `<h3>What journalists said</h3><p class="mute">No published verdict ties a ${esc(tm(tid).name)} upgrade to this part yet.</p>`;
+  const {cells}=await matrixData();
+  const rounds=S.meetings.filter(m=>m.ran);
+  const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+  const f=(v,d)=>v==null?"—":"+"+v.toFixed(d);
+  const data=mk=>{const i=rounds.findIndex(m=>m.meeting_key===mk);if(mk==null)return "";if(i<0)return `<p class="small mute">Timing data for that race is still loading.</p>`;
+    const g=(arr,k)=>avg(arr.map(m=>cells[m.meeting_key]?.[tid]?.[k]));
+    const b=rounds.slice(Math.max(0,i-3),i),a=rounds.slice(i,i+3);
+    const rb=g(b,"race"),ra=g(a,"race"),qb=g(b,"quali"),qa=g(a,"quali");
+    const arrow=(x,y)=>x==null||y==null?"":y<x-0.02?`<span class="vd-up">better</span>`:y>x+0.02?`<span class="vd-down">worse</span>`:`<span class="mute">about the same</span>`;
+    return `<div class="vd-data"><div><span>Race pace gap to fastest car</span><b>${f(rb,2)} → ${f(ra,2)} s/lap</b>${arrow(rb,ra)}</div><div><span>Qualifying gap to pole</span><b>${f(qb,3)} → ${f(qa,3)} s</b>${arrow(qb,qa)}</div><p class="small mute">Average of the ${b.length} races before vs the ${a.length} from when it arrived. Track layout also moves these numbers.</p></div>`};
+  const lbl={worked:"Worked","mixed":"Mixed","did not":"Didn't work"};
+  return `<h3>What journalists said, checked against the data</h3>${vs.map(v=>{const m=S.meetings.find(x=>x.meeting_key===v.meeting_key);return `<div class="vd"><div class="vd-h"><span class="vd-s vd-${v.stance.replace(" ","")}">${lbl[v.stance]}</span><b>${m?`<a href="#race-${m.meeting_key}">R${m.round} ${esc(rname(m).replace(" GP",""))}</a> package`:"Season development"}</b><span class="small mute">${esc(v.outlet)}</span></div><p>${esc(v.verdict)} <a class="small" href="${esc(v.url)}" target="_blank" rel="noopener">Read ↗</a></p>${data(v.meeting_key)}</div>`}).join("")}`;
+}
 function tech(arg){
   let [tid,el,sub]=(arg||"fer.rw").split(".");if(!S.teams.some(t=>t.id===tid))tid="fer";if(!S.elements.some(e=>e.id===el))el="rw";
   const Z=SUBS[el];if(Z&&sub&&!Z.pieces.some(p=>p[0]===sub))sub=Z.pieces[0][0];
@@ -602,10 +625,12 @@ function tech(arg){
   <div class="card" id="partinfo" style="scroll-margin-top:110px"><span class="tag">${esc(t.name)}</span><h2>${esc(e.name)}</h2><p style="font-size:18px">${esc(mine?.detail||mine?.short||"Not singled out in the technical coverage reviewed.")}</p>${mine?.source?`<p class="small"><a href="${esc(mine.source)}" target="_blank" rel="noopener">Source ↗</a></p>`:""}
   ${Z?(sub?`<div class="sec zbox"><div class="zhead"><h3>${esc(Z.title)}</h3><a class="zbtn" href="#tech-${tid}.${el}">Zoom out ×</a></div><p class="taphint"><i>↓</i>Tap a piece</p>${Z.svg}<div class="ellist zl">${Z.pieces.map(([k,n])=>`<a href="#tech-${tid}.${el}.${k}" style="text-decoration:none"><button tabindex="-1" aria-pressed="${k===sub}">${esc(n)}</button></a>`).join("")}</div>
     <h3 style="margin-top:14px">${esc(t.name)}: ${esc(Z.pieces.find(p=>p[0]===sub)[1])}, round by round</h3>${subTimeline(tid,el,sub)}</div>`:`<p><a class="zbtn big" href="#tech-${tid}.${el}.${Z.pieces[0][0]}">Zoom in: ${Z.pieces.map(p=>p[1].split(" (")[0]).join(", ")} →</a></p>`):""}
+  <div class="sec" id="verdicts"><p class="small mute">Loading journalists' verdicts…</p></div>
   <div class="sec"><h3>How it developed, round by round</h3>${partTimeline(tid,el)}</div>
   <div class="sec"><h3>What this part does</h3><p>${esc(e.what)}</p></div><div class="sec"><h3>What it did to lap time</h3><p>${esc(e.lap_time)}</p></div>
   <div class="sec"><h3>Every team's solution</h3><ul class="others">${S.teams.map(x=>{const r=S.tech.find(y=>y.team_id===x.id&&y.element===el);return `<li class="${x.id===tid?"cur":""}"><b><span class="dot" style="background:${x.colour}"></span><a href="#team-${x.id}">${esc(x.name)}</a></b><span>${esc(r?.detail||"—")}${el!=="lay"?` <a class="small" href="#tech-${x.id}.${el}">${S.upgrades.filter(u=>u.team_id===x.id&&(PART_UPS[el]||(()=>false))(u)).length} upgrades →</a>`:""}</span></li>`}).join("")}</ul></div>
   <div class="sec"><h3>2027 rules</h3><p>${esc(e.rules_2027)}</p><div class="f27"><b>Ferrari's move:</b> ${esc(e.ferrari_2027)}</div></div></div></div>`);
+  verdictsFor(tid,el).then(h=>{const d=document.getElementById("verdicts");if(d)d.innerHTML=h}).catch(()=>{const d=document.getElementById("verdicts");if(d)d.innerHTML=""});
   if(sessionStorage.getItem("partTap")){sessionStorage.removeItem("partTap");requestAnimationFrame(()=>document.getElementById("partinfo")?.scrollIntoView({behavior:"smooth",block:"start"}))}
   document.querySelectorAll(".ellist a").forEach(a=>a.addEventListener("click",()=>{try{sessionStorage.setItem("partTap",1)}catch(e){}}));
   document.querySelectorAll(".hot.zp").forEach(g=>{g.classList.toggle("on",g.dataset.sub===sub);const go=()=>{location.hash=`tech-${tid}.${el}.${g.dataset.sub}`;try{sessionStorage.setItem("zoomTap",1)}catch(e){}};g.setAttribute("tabindex","0");g.setAttribute("role","button");g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
