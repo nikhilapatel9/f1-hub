@@ -256,7 +256,12 @@ p.big{font-size:20px;margin:4px 0}p.big b{font-size:40px;font-weight:900;color:v
 .hero .tprof>div{background:#14171c;border-color:#262b33}.hero .tprof b{color:#eef1f5}
 .tprof{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin-bottom:14px}.tprof>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--team);padding:12px 14px}.tprof span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-family:var(--mono)}.tprof b{font-family:var(--disp);font-size:20px}.tprof small{font-family:Barlow,sans-serif;font-weight:500;color:var(--mute);font-size:13px}
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-top:2px solid var(--team)}.tstats div{padding:10px 12px 8px 0;border-right:1px solid var(--line)}.tstats b{display:block;font-family:var(--disp);font-style:italic;font-weight:900;font-size:36px;line-height:1}.tstats span{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:var(--mute)}
- .kc{width:100%;height:auto;display:block;background:#0f1114}.kc-edge{fill:none;stroke:#e8e8e8;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}.kc-road{fill:none;stroke:#3a3f47;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.kc-brake{fill:none;stroke:#e10600;stroke-width:22;stroke-linecap:butt;opacity:.55}.kc-mid{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;opacity:.35}.kc-arrow{fill:#fff}.kc-off{font:600 11px var(--mono);fill:#aab}.kc-apex circle{fill:#f2c200;stroke:#0f1114;stroke-width:2}.kc-apex text{font:800 11px var(--disp);fill:#0f1114}
+ .kc{width:100%;height:auto;display:block;background:#0f1114}.kc-edge{fill:none;stroke:#e8e8e8;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}.kc-road{fill:none;stroke:#3a3f47;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.kc-brake{fill:none;stroke:#e10600;stroke-width:22;stroke-linecap:butt;opacity:.55}.kc-mid{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;opacity:.35}.kc-arrow{fill:#fff}
+.kh{width:100%;height:auto;display:block;border-radius:2px}.kh-board rect{fill:#fff;stroke:#111;stroke-width:2}.kh-board text{font:800 13px var(--disp);fill:#111}
+.kh-pass{stroke:#fff;stroke-width:1.5}.kh-tag line{stroke:#fff;stroke-width:1.5}.kh-tag circle{fill:#f2c200;stroke:#111;stroke-width:2}.kh-tag rect{fill:#0b0c0e;stroke:#f2c200;stroke-width:2}
+.kh-t1{font:700 12px var(--mono);letter-spacing:.15em;fill:#f2c200}.kh-t2{font:800 22px var(--disp);fill:#fff}.kh-brk circle{fill:#e10600}.kh-t3{font:700 13px var(--mono);fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px}
+.kh-hud rect{fill:rgba(10,11,13,.85);stroke:#e10600;stroke-width:0;}.kh-hud rect{stroke-width:0}.kh-hud{filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}.kh-h1{font:700 13px var(--mono);letter-spacing:.2em;fill:#e10600}.kh-h2{font:900 34px var(--disp);font-style:italic;fill:#fff}.kh-h3{font:600 13px var(--mono);fill:#c9ced6}
+.kh-legend rect:first-child{fill:rgba(10,11,13,.85)}.kh-legend text{font:600 11px var(--mono);fill:#c9ced6}.kc-off{font:600 11px var(--mono);fill:#aab}.kc-apex circle{fill:#f2c200;stroke:#0f1114;stroke-width:2}.kc-apex text{font:800 11px var(--disp);fill:#0f1114}
 .kc-big .kc{max-height:60vh}.kc-card{text-decoration:none;color:inherit;display:block}.kc-card h3{margin:0 0 8px}.kc-rank{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--red);color:#fff;margin-right:8px;font-size:15px}
 .kc-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-top:10px}.kc-stats div{background:var(--card,#fff);padding:8px 10px}.kc-stats b{display:block;font:800 20px var(--disp)}.kc-stats span{font-size:12px;color:var(--mute)}
 .vd{border-left:4px solid var(--line);padding:4px 0 6px 12px;margin:12px 0}.vd-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vd-s{font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;color:#fff}.vd-worked{background:#1f9d55}.vd-mixed{background:#b7791f}.vd-didnot{background:#c0392b}
@@ -1035,6 +1040,60 @@ function cornerCard(P,C,k,passes,o={}){
   <g class="kc-apex"><circle cx="${ap[0].toFixed(1)}" cy="${ap[1].toFixed(1)}" r="9"/><text x="${ap[0].toFixed(1)}" y="${(ap[1]+4).toFixed(1)}" text-anchor="middle">${k+1}</text></g>
   </svg>`;
 }
+
+// Broadcast-style corner graphic: speed-coloured racing line, kerbs, distance boards, braking zone and a heat glow where passes happen.
+function cornerHero(P,C,k,passes,o={}){
+  const g=cornerGeom(P,C,k),W=o.w||900,H=o.h||560;
+  const d10=(i0,i1)=>{const p=g.at(i0),q=g.at(i1);return Math.hypot(q[0]-p[0],q[1]-p[1])/10};
+  let s0i=g.bs,acc=0;while(s0i>g.lo&&acc<450){acc+=d10(s0i-1,s0i);s0i--}
+  let e0i=g.a;acc=0;while(e0i<g.hi&&acc<320){acc+=d10(e0i,e0i+1);e0i++}
+  const idx=[];for(let j=s0i;j<=e0i;j++)idx.push(j);
+  const view=idx.map(j=>g.at(j)),pr=projector(view,W,H,70),xy=view.map(pr);
+  const vmin=Math.min(...view.map(p=>p[2]||999)),vmax=Math.max(...view.map(p=>p[2]||0));
+  const col=v=>{const t=Math.max(0,Math.min(1,((v||vmin)-vmin)/Math.max(1,vmax-vmin)));return `hsl(${Math.round(t*130)} 90% ${50+t*5}%)`}; // red slow → green fast
+  const path=smoothPath(xy);
+  // Normal vector at a point, for kerbs and boards.
+  const nrm=i=>{const a=xy[Math.max(0,i-1)],b=xy[Math.min(xy.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return [-dy/L,dx/L]};
+  const ia=idx.indexOf(g.a),ib=idx.indexOf(g.bs);
+  // Inside of the corner: the side the line turns towards.
+  const turn=(()=>{const a=xy[Math.max(0,ia-6)],b=xy[ia],c=xy[Math.min(xy.length-1,ia+6)];return Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))||1})();
+  const R=18; // half track width in px
+  // Speed-coloured racing line, segment by segment.
+  let line="";for(let i=0;i<xy.length-1;i++)line+=`<line x1="${xy[i][0].toFixed(1)}" y1="${xy[i][1].toFixed(1)}" x2="${xy[i+1][0].toFixed(1)}" y2="${xy[i+1][1].toFixed(1)}" stroke="${col(view[i][2])}" stroke-width="5" stroke-linecap="round"/>`;
+  // Kerb on the inside around the apex.
+  let kerb="";for(let i=Math.max(0,ia-10);i<Math.min(xy.length-1,ia+10);i++){const n=nrm(i),off=(R+3)*turn;const a=[xy[i][0]+n[0]*off,xy[i][1]+n[1]*off],b=[xy[i+1][0]+n[0]*off,xy[i+1][1]+n[1]*off];kerb+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${i%2?"#fff":"#e10600"}" stroke-width="7"/>`}
+  // Distance boards before the braking point: 300, 200, 100 m.
+  let boards="";[300,200,100].forEach(m=>{let i=ib,d=0;while(i>0&&d<m){d+=d10(idx[i-1],idx[i]);i--}const n=nrm(i),off=-(R+16)*turn,q=[xy[i][0]+n[0]*off,xy[i][1]+n[1]*off];boards+=`<g class="kh-board"><rect x="${(q[0]-17).toFixed(1)}" y="${(q[1]-11).toFixed(1)}" width="34" height="22" rx="3"/><text x="${q[0].toFixed(1)}" y="${(q[1]+5).toFixed(1)}" text-anchor="middle">${m}</text></g>`});
+  // Braking zone band on the track.
+  const bz=smoothPath(xy.slice(ib,ia+1));
+  // Pass heat: blurred blobs, plus small markers for each pass.
+  const ps=passes.filter(p=>p.x!=null).map(p=>({p,A:pr([p.x,p.y])})).filter(({A})=>A[0]>-20&&A[1]>-20&&A[0]<W+20&&A[1]<H+20);
+  const heat=ps.map(({A})=>`<circle cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="16"/>`).join("");
+  const marks=ps.map(({p,A})=>`<circle class="kh-pass" cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="4.5" fill="${tm(drvTeam(p.overtaking)).colour}"><title>Lap ${p.lap??"?"}: ${dAcr(p.overtaking)} passes ${dAcr(p.overtaken)} for P${p.position}</title></circle>`).join("");
+  const ap=xy[ia],an=nrm(ia),lab=[ap[0]-an[0]*(R+60)*turn,ap[1]-an[1]*(R+60)*turn];
+  const bp=xy[ib];
+  const up=passes.length-ps.length;
+  const id="kh"+Math.random().toString(36).slice(2,7);
+  return `<svg class="kh" viewBox="0 0 ${W} ${H}" role="img" aria-label="Corner ${k+1} close up: ${passes.length} passes">
+  <defs><radialGradient id="${id}bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1d222b"/><stop offset="1" stop-color="#07080a"/></radialGradient>
+  <filter id="${id}blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="${id}sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".7"/></filter>
+  <pattern id="${id}grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".04"/></pattern></defs>
+  <rect width="${W}" height="${H}" fill="url(#${id}bg)"/><rect width="${W}" height="${H}" fill="url(#${id}grid)"/>
+  <g filter="url(#${id}sh)"><path d="${path}" fill="none" stroke="#2b8a3e" stroke-opacity=".35" stroke-width="${R*2+40}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${path}" fill="none" stroke="#d9d9d9" stroke-width="${R*2+6}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${path}" fill="none" stroke="#33373f" stroke-width="${R*2}" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="${bz}" fill="none" stroke="#e10600" stroke-opacity=".35" stroke-width="${R*2}" stroke-linecap="butt"/>
+  ${kerb}<g fill="#ff8a00" opacity=".55" filter="url(#${id}blur)">${heat}</g>${line}${boards}${marks}
+  <g class="kh-tag"><line x1="${ap[0].toFixed(1)}" y1="${ap[1].toFixed(1)}" x2="${lab[0].toFixed(1)}" y2="${lab[1].toFixed(1)}"/><circle cx="${ap[0].toFixed(1)}" cy="${ap[1].toFixed(1)}" r="7"/>
+  <rect x="${(lab[0]-56).toFixed(1)}" y="${(lab[1]-26).toFixed(1)}" width="112" height="52"/><text x="${lab[0].toFixed(1)}" y="${(lab[1]-6).toFixed(1)}" text-anchor="middle" class="kh-t1">APEX</text><text x="${lab[0].toFixed(1)}" y="${(lab[1]+16).toFixed(1)}" text-anchor="middle" class="kh-t2">${g.apex} km/h</text></g>
+  <g class="kh-tag kh-brk"><circle cx="${bp[0].toFixed(1)}" cy="${bp[1].toFixed(1)}" r="6"/><text x="${(bp[0]+(R+14)*an[0]*turn).toFixed(1)}" y="${(bp[1]+(R+14)*an[1]*turn).toFixed(1)}" class="kh-t3">BRAKE · ${g.vmax} km/h</text></g>
+  <g class="kh-hud"><rect x="20" y="20" width="250" height="96"/><text x="36" y="48" class="kh-h1">CORNER ${k+1}</text><text x="36" y="82" class="kh-h2">${passes.length} PASSES</text><text x="36" y="104" class="kh-h3">${g.brake} m braking · ${g.runin} m run-in</text></g>
+  <g class="kh-legend" transform="translate(${W-230} ${H-58})"><rect width="210" height="40"/><text x="12" y="16">Speed on the pole lap</text><rect x="12" y="22" width="120" height="8" fill="url(#${id}spd)"/><text x="138" y="31">${vmin}–${vmax}</text></g>
+  <defs><linearGradient id="${id}spd"><stop offset="0" stop-color="hsl(0 90% 50%)"/><stop offset=".5" stop-color="hsl(65 90% 52%)"/><stop offset="1" stop-color="hsl(130 90% 55%)"/></linearGradient></defs>
+  ${up?`<text x="20" y="${H-20}" class="kh-h3">+${up} passes completed further up the straight</text>`:""}
+  </svg>`;
+}
 function cornerStats(P,C,k,passes,total){
   const g=cornerGeom(P,C,k),who={},vic={};passes.forEach(p=>{who[p.overtaking]=(who[p.overtaking]||0)+1;vic[p.overtaken]=(vic[p.overtaken]||0)+1});
   const top=Object.entries(who).sort((a,b)=>b[1]-a[1])[0],tv=Object.entries(vic).sort((a,b)=>b[1]-a[1])[0];
@@ -1144,7 +1203,7 @@ async function overtakeTrack(arg){
   <p class="small mute">Corners are numbered C1, C2… in lap order from the slowest points of the ${ref.season} pole lap, so they can differ from official turn numbers where a bend is taken flat. ${corner!=null?`<a href="${href(sname)}">Show the whole lap</a>`:"Select a corner for its passes."}</p></div>
   <div>${vid}
   <h3 style="margin-top:16px">Busiest corners</h3><div class="bars">${ranked.slice(0,8).map(c=>`<div class="bar"><a href="${href(sname,c.k)}">C${c.k+1} · ${P[c.i][2]} km/h</a><div class="t"><span style="width:${c.n/cmx*100}%;background:var(--red)"></span></div><span class="v">${c.n}</span></div>`).join("")||`<p class="small mute">No passes placed yet.</p>`}</div></div></div>`)+
-  page(corner!=null?`<h2>Corner ${corner+1} close up</h2><div class="kc-big card">${cornerCard(P,corners,corner,shown,{w:720,h:440})}${cornerStats(P,corners,corner,shown,mo.length)}${KC_LEGEND}</div>`:
+  page(corner!=null?`<h2>Corner ${corner+1} close up</h2><div class="kc-big card">${cornerHero(P,corners,corner,shown)}${cornerStats(P,corners,corner,shown,mo.length)}${KC_LEGEND}</div>`:
    `<h2>Key corners</h2><p class="mute">The ${Math.min(3,ranked.length)} corners where most passes happened, zoomed in: the run-in, where drivers brake, the apex, and each pass from the car that was passed to the car that passed it.</p><div class="grid3">${ranked.slice(0,3).map(c=>`<a class="card kc-card" href="${href(sname,c.k)}"><h3>Corner ${c.k+1}</h3>${cornerCard(P,corners,c.k,mo.filter(o=>o.zone===c.k))}${cornerStats(P,corners,c.k,mo.filter(o=>o.zone===c.k),mo.length)}</a>`).join("")||`<p class="mute">No passes placed yet.</p>`}</div>${ranked.length?KC_LEGEND:""}`)+
   page(`<div class="chips"><a class="chip" aria-pressed="${corner==null}" href="${href(sname)}">All corners</a>${corners.map((i,k)=>`<a class="chip" aria-pressed="${corner===k}" href="${href(sname,corner===k?"":k)}">C${k+1} <span class="small mute">${cnt[k]}</span></a>`).join("")}</div>
   <h3>Passes by lap${corner!=null?`, C${corner+1} highlighted`:""}</h3>${lapChart}
