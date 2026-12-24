@@ -1091,7 +1091,7 @@ function cornerHero(P,C,k,passes,o={}){
   <g class="kh-hud"><rect x="20" y="20" width="250" height="96"/><text x="36" y="48" class="kh-h1">CORNER ${k+1}</text><text x="36" y="82" class="kh-h2">${passes.length} PASSES</text><text x="36" y="104" class="kh-h3">${g.brake} m braking · ${g.runin} m run-in</text></g>
   <g class="kh-legend" transform="translate(${W-230} ${H-58})"><rect width="210" height="40"/><text x="12" y="16">Speed on the pole lap</text><rect x="12" y="22" width="120" height="8" fill="url(#${id}spd)"/><text x="138" y="31">${vmin}–${vmax}</text></g>
   <defs><linearGradient id="${id}spd"><stop offset="0" stop-color="hsl(0 90% 50%)"/><stop offset=".5" stop-color="hsl(65 90% 52%)"/><stop offset="1" stop-color="hsl(130 90% 55%)"/></linearGradient></defs>
-  ${up?`<text x="20" y="${H-20}" class="kh-h3">+${up} passes completed further up the straight</text>`:""}
+  ${up?`<text x="${W-20}" y="36" text-anchor="end" class="kh-h3">+${up} passes completed further up the straight</text>`:""}
   </svg>`;
 }
 function cornerStats(P,C,k,passes,total){
