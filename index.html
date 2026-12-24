@@ -48,6 +48,18 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .carv .lab line{stroke:var(--mute);stroke-width:1}.carv .lab circle{fill:var(--c)}.carv .lab text{font-size:13px;font-weight:700;fill:var(--ink)}
 .gridcars{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))!important}
 </style>
+<style>
+.tgrid .ttile{display:flex;flex-direction:column;gap:2px}.tmini{width:100%;height:120px;color:var(--ink);display:block;margin-bottom:6px}.empty-t{display:grid;place-items:center;color:var(--mute);font-size:13px;border:1px dashed var(--line);border-radius:8px}
+.tmap{background:#0f1113;border-radius:14px;padding:8px;color:#f1f0ec}.tmap svg{width:100%;height:auto;display:block}
+.tsurf{fill:none;stroke:#2c3136;stroke-width:22;stroke-linejoin:round;stroke-linecap:round}
+.tsec{fill:none;stroke-width:8;stroke-linejoin:round;stroke-linecap:round;transition:opacity .15s,stroke-width .15s}.tsec.on{stroke-width:12}.tsec.dim{opacity:.3}
+.thit{fill:none;stroke:transparent;stroke-width:36;cursor:pointer;pointer-events:stroke}a:hover>.tsec,a:focus-visible>.tsec{stroke-width:12}
+.sf line{stroke:#fff;stroke-width:4}.sf path{stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round}
+.apex circle{fill:#0f1113;stroke:#fff;stroke-width:2}.apex text{fill:#fff;font-size:15px;font-weight:700;paint-order:stroke;stroke:#0f1113;stroke-width:4px}
+.sbar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:700}.sbar i{flex:1;max-width:320px;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(230 90% 48%),hsl(160 90% 50%),hsl(90 90% 51%),hsl(40 90% 53%),hsl(0 90% 54%))}
+.spd{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}.spd .ax line{stroke:var(--line)}.spd .ax text{fill:var(--mute);font-size:12px}
+.chips .sp{flex:1}.chip i{display:inline-block}.sw{display:inline-block;width:22px;height:4px;border-radius:2px}
+</style>
 </head>
 <body>
 
@@ -60,7 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .nav a.on{color:#fff;box-shadow:inset 0 -3px 0 #fff}
 </style>
 <header class="nav"><div class="wrap"><b>F1 hub</b><nav class="scroll" id="nav">
-<a href="#home">Season</a><a href="#teams">Teams</a><a href="#drivers">Drivers</a><a href="#races">Races</a><a href="#tech">Car tech</a><a href="#engines">Engines</a><a href="#evolution">Evolution</a><a href="#upgrades">Upgrades</a><a href="#ferrari">Ferrari 2027</a>
+<a href="#home">Season</a><a href="#teams">Teams</a><a href="#drivers">Drivers</a><a href="#races">Races</a><a href="#tracks">Tracks</a><a href="#tech">Car tech</a><a href="#engines">Engines</a><a href="#evolution">Evolution</a><a href="#upgrades">Upgrades</a><a href="#ferrari">Ferrari 2027</a>
 </nav></div></header>
 
 <style>
@@ -144,8 +156,9 @@ const tm=id=>S.teams.find(t=>t.id===id)||{name:"—",colour:"#888"};
 async function boot(){
   const [teams,elements,tech,engines,meetings,sessions,drivers,upgrades,stand,run]=await Promise.all([
     api("teams?select=*&order=position"),api("elements?select=*&order=sort"),apiAll("tech?select=*"),api("engines?select=*&order=fia_rank"),
-    api("meetings?select=*&order=round"),api("sessions?select=*&order=date_start"),api("drivers?select=*"),
+    api("meetings?select=*&season=eq.2026&order=round"),api("sessions?select=*&order=date_start"),api("drivers?select=*&season=eq.2026"),
     apiAll("upgrades?select=*&order=meeting_key"),api("driver_standings?select=*"),api("rounds_run?select=meeting_key")]);
+  {const mk=new Set(meetings.map(m=>m.meeting_key));sessions.splice(0,sessions.length,...sessions.filter(x=>mk.has(x.meeting_key)))}
   const st=new Map(stand.map(x=>[x.driver_number,x]));
   drivers.forEach(d=>{const x=st.get(d.driver_number);d.points=x?+x.points:null;d.wins=x?.wins||0;d.podiums=x?.podiums||0;d.races=x?.races||0});
   drivers.sort((a,b)=>(b.points??-1)-(a.points??-1));
@@ -167,7 +180,7 @@ function route(){
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",h.startsWith(a.getAttribute("href").slice(1).replace(/s$/,""))));
   document.documentElement.style.setProperty("--team","#e2261c");
   const [k,...rest]=h.split("-");const id=rest.join("-");
-  const r={home,teams,team,drivers,driver,races,race,tech,engines,evolution,upgrades,ferrari}[k]||home;
+  const r={home,teams,team,drivers,driver,races,race,tracks,track,tech,engines,evolution,upgrades,ferrari}[k]||home;
   Promise.resolve(r(id)).catch(e=>{app.innerHTML=page(`<div class="empty">Couldn't load this page (${esc(e.message)}).</div>`)});
   scrollTo(0,0);
 }
@@ -182,7 +195,7 @@ function home(){
   <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.filter(m=>m.ran).length||"—"}</b><span>Rounds with results</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+page(grid())+
   page(`<div class="grid2"><div class="card"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Points by engine family</h3><div class="bars">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const e=S.engines.find(x=>x.name===n)||{};return `<div class="bar"><a href="#engines">${esc(n)}</a><div class="t"><span style="width:${v/1325*100}%;background:${e.colour||"#888"}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
-  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#evolution","Design evolution","Wings, sidepods, floors by round"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
+  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#evolution","Design evolution","Wings, sidepods, floors by round"],["#tracks","Tracks","Layouts, sectors, racing lines"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
 }
 
 /* ---------- Teams ---------- */
@@ -294,7 +307,7 @@ async function race(key){
   }
   if(m.cancelled)body=`<div class="empty">This round is on the calendar data but has no race results, so it didn't run.</div>`;
   const ups=S.upgrades.filter(u=>u.meeting_key===m.meeting_key);
-  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(upChip).join("")}<p class="small"><a href="${esc(ups[0].source)}" target="_blank" rel="noopener">FIA document ↗</a></p></div>`:""));
+  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}${m.circuit_key?` · <a href="#track-${m.circuit_key}">Track layout, sectors and racing lines →</a>`:""}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(upChip).join("")}<p class="small"><a href="${esc(ups[0].source)}" target="_blank" rel="noopener">FIA document ↗</a></p></div>`:""));
 }
 
 /* ---------- Car tech ---------- */
@@ -466,6 +479,134 @@ function evolution(arg){
   <div class="scroll"><table class="evm"><thead><tr><th>Team</th>${rounds.map(m=>`<th title="${esc(rname(m))}">${rshort(m)}</th>`).join("")}</tr></thead><tbody>${S.teams.map(t=>`<tr class="${t.id===team.id?"sel":""}"><th><a href="#evolution-${t.id}.${area}">${esc(t.name)}</a></th>${rounds.map(m=>cell(t,m)).join("")}</tr>`).join("")}</tbody></table></div>
   <div class="card" style="margin-top:24px"><h3>Rounds with a change, by type</h3><p class="small mute">Number of rounds at which each team brought a design evolution (solid) or a track spec (light) for this area.</p><div class="bars">${S.teams.map(t=>{const x=tally(t);return `<div class="bar"><a href="#evolution-${t.id}.${area}">${esc(t.name)}</a><div class="t st"><span style="width:${x.e/mx*100}%;background:${t.colour}"></span><span style="width:${x.t/mx*100}%;background:${KIND.track.c};opacity:.55"></span></div><span class="v">${x.e} + ${x.t}</span></div>`}).join("")}</div></div>
   <p class="small mute" style="margin-top:14px">Drawings are generic schematics of a 2026 car that show where a change was made, not each team's actual shapes; each card links to the FIA document, which carries the team's own images. The Bahrain GP held at Sepang uses a press summary because its FIA document wasn't reachable.</p>`);
+}
+
+
+/* ---------- Tracks ---------- */
+// Layouts and racing lines come from car position traces (OpenF1 location data, ~4 samples a second) of the
+// top three qualifiers' fastest laps. Positions are on OpenF1's circuit grid in tenths of a metre.
+const SECC=["#e2261c","#2b8cff","#f2c200"];
+const SECN=["Sector 1","Sector 2","Sector 3"];
+const TRK={};
+const fmtS=s=>s==null?"—":(+s).toFixed(3);
+function smoothPath(P){ // Catmull-Rom through points -> cubic Bézier path
+  if(P.length<2)return "";let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
+  return d;
+}
+function projector(pts,W,H,pad=40){
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const k=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  return p=>[ox+(p[0]-x0)*k,H-(oy+(p[1]-y0)*k)];
+}
+const splitIdx=(tr)=>{const t=tr.pts.map(p=>p[3]),a=+tr.s1,b=a+(+tr.s2);const i1=t.findIndex(x=>x>=a),i2=t.findIndex(x=>x>=b);return [i1<0?Math.floor(t.length/3):i1,i2<0?Math.floor(t.length*2/3):i2]};
+const secPts=(tr,s)=>{const [i1,i2]=splitIdx(tr);return s===0?tr.pts.slice(0,i1+1):s===1?tr.pts.slice(i1,i2+1):tr.pts.slice(i2)};
+const spdCol=v=>{if(v==null)return "#888";const t=Math.max(0,Math.min(1,(v-80)/250));const h=230-230*t;return `hsl(${h} 90% ${48+6*t}%)`};
+
+async function tracks(){
+  const [outl]=await Promise.all([api("circuit_outline?select=*")]);
+  const om=new Map(outl.map(o=>[o.circuit_key,o]));
+  const seen=new Set(),list=S.meetings.filter(m=>m.circuit_key&&!m.cancelled&&!seen.has(m.circuit_key)&&seen.add(m.circuit_key));
+  const mini=ck=>{const o=om.get(ck);if(!o||!o.pts)return `<div class="tmini empty-t">Layout loading</div>`;const pr=projector(o.pts,200,130,10);return `<svg class="tmini" viewBox="0 0 200 130" aria-hidden="true"><path d="${smoothPath(o.pts.map(pr))} Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`};
+  app.innerHTML=page(`<h1>Tracks</h1><p class="mute">Every circuit on the 2026 calendar, drawn from real car position data. Select a track for its sectors, four seasons of qualifying and race data, and racing lines.</p>`,"hero")+
+  page(`<div class="grid3 tgrid">${list.map(m=>`<a class="tile ttile" href="#track-${m.circuit_key}">${mini(m.circuit_key)}<b>${esc(rname(m).replace(" GP",""))}</b><span>${esc(m.circuit||"")} · ${esc(m.track_type||"")}</span></a>`).join("")}</div>
+  <p class="small mute">Layouts appear as each circuit's lap traces load; history covers 2023–2026, the seasons OpenF1 publishes.</p>`);
+}
+
+async function trackData(ck){
+  if(TRK[ck])return TRK[ck];
+  const ms=await api(`meetings?circuit_key=eq.${ck}&select=*&order=date_start`);
+  const ss=ms.length?await api(`sessions?meeting_key=in.(${ms.map(m=>m.meeting_key)})&name=in.(Qualifying,Race)&select=*`):[];
+  const keys=ss.map(s=>s.session_key);
+  const yrs=[...new Set(ms.map(m=>m.season))].sort();
+  const [st,tr,dr]=await Promise.all([keys.length?apiAll(`sector_stats?session_key=in.(${keys})&select=*`):[],keys.length?api(`traces?session_key=in.(${keys})&select=*`):[],apiAll(`drivers?season=in.(${yrs})&select=season,driver_number,acronym,full_name,team_id`)]);
+  const seasonOf=k=>{const s=ss.find(x=>x.session_key===k);return ms.find(m=>m.meeting_key===s?.meeting_key)?.season};
+  const sess=(y,n)=>ss.find(s=>s.name===n&&ms.find(m=>m.meeting_key===s.meeting_key)?.season===y);
+  tr.forEach(t=>{t.season=seasonOf(t.session_key);const d=dr.find(x=>x.season===t.season&&x.driver_number===t.driver_number);t.acr=d?.acronym||"#"+t.driver_number;const x=st.find(r=>r.session_key===t.session_key&&r.driver_number===t.driver_number);t.team=x?.team_id||d?.team_id});
+  tr.sort((a,b)=>b.season-a.season||a.lap_time-b.lap_time);
+  return TRK[ck]={ms,ss,st,tr,dr,yrs,sess};
+}
+
+async function track(arg){
+  const [ckS,mode0,secS,yS]=(arg||"").split(".");const ck=+ckS;
+  const D=await trackData(ck);
+  const m26=D.ms.filter(m=>m.season===2026).pop()||D.ms[D.ms.length-1];
+  if(!m26){app.innerHTML=page(`<div class="empty">Unknown circuit.</div>`);return}
+  const mode=["sectors","speed","lines"].includes(mode0)?mode0:"sectors",sec=secS===""||secS==null?null:+secS;
+  const ref=D.tr[0];
+  const lineYear=+yS||ref?.season;
+  const href=(md,s=sec,y=lineYear)=>`#track-${ck}.${md}.${s??""}.${y||""}`;
+  const head=page(`<div class="crumb"><a href="#tracks">Tracks</a></div><h1>${esc(rname(m26).replace(" GP"," Grand Prix"))}</h1><p class="mute">${esc(m26.circuit||"")} · ${esc(m26.country||"")}${m26.track_type?` · ${esc(m26.track_type)} circuit`:""} · seasons with data: ${D.yrs.join(", ")}</p>${m26.season===2026?`<p><a href="#race-${m26.meeting_key}">2026 race page →</a></p>`:""}`,"hero");
+  if(!ref){app.innerHTML=head+page(`<div class="empty">This circuit's lap traces haven't loaded yet. They load one qualifying session a minute, newest first; check back shortly.</div>${sectorTable(D,sec??0)}`);return}
+
+  const W=1000,H=640;
+  // Zoom to the selected sector in racing-line mode, otherwise show the full lap.
+  const focus=mode==="lines"&&sec!=null?secPts(ref,sec):ref.pts;
+  const pr=projector(focus,W,H,mode==="lines"&&sec!=null?60:40);
+  const full=ref.pts.map(pr);
+  const [i1,i2]=splitIdx(ref);
+  const segs=[full.slice(0,i1+1),full.slice(i1,i2+1),full.slice(i2)];
+  let body="";
+  body+=`<path d="${smoothPath(full)} Z" class="tsurf"/>`;
+  if(mode==="sectors"||mode==="lines"&&sec==null&&false){
+    body+=segs.map((sg,i)=>`<a href="${href(mode,i===sec?"":i)}" aria-label="${SECN[i]}"><title>${SECN[i]}: select for detail</title><path d="${smoothPath(sg)}" class="tsec${sec===i?" on":""}${sec!=null&&sec!==i?" dim":""}" stroke="${SECC[i]}"/><path d="${smoothPath(sg)}" class="thit"/></a>`).join("");
+  }
+  if(mode==="speed"){
+    for(let i=0;i<full.length-1;i++)body+=`<line x1="${full[i][0].toFixed(1)}" y1="${full[i][1].toFixed(1)}" x2="${full[i+1][0].toFixed(1)}" y2="${full[i+1][1].toFixed(1)}" stroke="${spdCol(ref.pts[i][2])}" stroke-width="7" stroke-linecap="round"/>`;
+    // slowest points (corner apexes): local speed minima
+    const mins=[];for(let i=3;i<ref.pts.length-3;i++){const v=ref.pts[i][2];if(v!=null&&ref.pts.slice(i-3,i+4).every(p=>p[2]==null||p[2]>=v)&&v<240&&!mins.some(j=>Math.abs(j-i)<8))mins.push(i)}
+    body+=mins.map(i=>`<g class="apex"><circle cx="${full[i][0].toFixed(1)}" cy="${full[i][1].toFixed(1)}" r="5"/><text x="${(full[i][0]+9).toFixed(1)}" y="${(full[i][1]-7).toFixed(1)}">${ref.pts[i][2]}</text></g>`).join("");
+    body+=segs.map((sg,i)=>`<a href="${href("sectors",i)}"><title>${SECN[i]}</title><path d="${smoothPath(sg)}" class="thit"/></a>`).join("");
+  }
+  let lineInfo="";
+  if(mode==="lines"){
+    const ls=D.tr.filter(t=>t.season===lineYear).slice(0,3);
+    const poles=D.yrs.map(y=>D.tr.find(t=>t.season===y)).filter(Boolean);
+    const set=yS==="all"?poles:ls;
+    const cols=yS==="all"?["#7a8088","#2b8cff","#f2c200","#e2261c"]:set.map((t,i)=>tm(t.team).colour);
+    const dash=i=>yS==="all"?"":["","10 6","3 5"][i]||"";
+    if(sec!=null)body+=`<path d="${smoothPath(segs[sec])}" stroke="${SECC[sec]}" class="tsec" opacity=".25"/>`;
+    body+=set.map((t,i)=>{const P=(sec==null?t.pts:secPts(t,sec)).map(pr);return `<path d="${smoothPath(P)}" fill="none" stroke="${cols[i%cols.length]}" stroke-width="${sec==null?2.5:3}" stroke-dasharray="${dash(i)}" stroke-linecap="round"/>`}).join("");
+    // speed vs distance chart for the same laps
+    const prof=set.map(t=>{const P=sec==null?t.pts:secPts(t,sec);let d=0;return P.map((p,i)=>{if(i)d+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])/10;return [d,p[2],p[5]]})});
+    const dmax=Math.max(...prof.map(p=>p[p.length-1]?.[0]||0),1),vmax=Math.max(...prof.flat().map(p=>p[1]||0),100),vmin=Math.min(...prof.flat().map(p=>p[1]??999));
+    const CW=1000,CH=260,X=d=>50+d/dmax*(CW-70),Y=v=>CH-30-(v-vmin+10)/(vmax-vmin+20)*(CH-50);
+    const chart=`<svg class="spd" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Speed against distance"><g class="ax">${[0,.25,.5,.75,1].map(f=>`<line x1="${X(f*dmax)}" x2="${X(f*dmax)}" y1="12" y2="${CH-30}"/><text x="${X(f*dmax)}" y="${CH-10}" text-anchor="middle">${Math.round(f*dmax)} m</text>`).join("")}${[vmin,(vmin+vmax)/2,vmax].map(v=>`<text x="44" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join("")}</g>${prof.map((p,i)=>`<polyline fill="none" stroke="${cols[i%cols.length]}" stroke-width="2.2" stroke-dasharray="${dash(i)}" points="${p.filter(q=>q[1]!=null).map(q=>`${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")}"/>`).join("")}</svg>`;
+    lineInfo=`<div class="chips">${D.yrs.filter(y=>D.tr.some(t=>t.season===y)).map(y=>`<a class="chip" aria-pressed="${String(y)===String(yS||lineYear)&&yS!=="all"}" href="${href("lines",sec,y)}">${y} top 3</a>`).join("")}<a class="chip" aria-pressed="${yS==="all"}" href="${href("lines",sec,"all")}">Pole laps by year</a></div>
+    <div class="legend">${set.map((t,i)=>`<span><i class="sw" style="background:${cols[i%cols.length]}"></i>${t.season} ${esc(t.acr)} (${esc(tm(t.team).name)}) · ${fmt(+t.lap_time)}</span>`).join("")}</div>
+    <h3 style="margin-top:18px">Speed through ${sec==null?"the lap":SECN[sec].toLowerCase()}, km/h</h3>${chart}
+    <p class="small mute">Lines are drawn from position samples about four times a second (roughly every 15–20m at speed), smoothed between samples. Differences of a car's width or less aren't reliable; braking points, apex speeds and where each driver gets back on the power are.</p>`;
+  }
+  // start/finish marker and direction
+  const a=full[0],b=full[3]||full[1];const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  body+=`<g class="sf"><line x1="${a[0]+Math.sin(ang)*16}" y1="${a[1]-Math.cos(ang)*16}" x2="${a[0]-Math.sin(ang)*16}" y2="${a[1]+Math.cos(ang)*16}"/><path d="M${b[0]+Math.cos(ang)*14} ${b[1]+Math.sin(ang)*14} l${-Math.cos(ang-0.5)*12} ${-Math.sin(ang-0.5)*12} m${Math.cos(ang-0.5)*12} ${Math.sin(ang-0.5)*12} l${-Math.cos(ang+0.5)*12} ${-Math.sin(ang+0.5)*12}"/></g>`;
+
+  const tabs=`<div class="chips" role="tablist">${[["sectors","Sectors"],["speed","Speed map"],["lines","Racing lines"]].map(([k,n])=>`<a class="chip" role="tab" aria-selected="${k===mode}" aria-pressed="${k===mode}" href="${href(k)}">${n}</a>`).join("")}<span class="sp"></span>${SECN.map((n,i)=>`<a class="chip" aria-pressed="${sec===i}" href="${href(mode,sec===i?"":i)}"><i style="background:${SECC[i]}"></i>${n}</a>`).join("")}</div>`;
+  const cap=mode==="speed"?`<div class="sbar"><span>80 km/h</span><i></i><span>330 km/h</span></div><p class="small mute">${ref.season} pole lap by ${esc(ref.acr)}, ${fmt(+ref.lap_time)}. Numbers mark the slowest point of each corner.</p>`:`<p class="small mute">Layout from ${ref.season} pole lap (${esc(ref.acr)}, ${fmt(+ref.lap_time)}). ${mode==="sectors"?"Select a sector for its history.":""}</p>`;
+  app.innerHTML=head+page(`${tabs}<div class="tmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Track layout">${body}</svg></div>${cap}${lineInfo}`)+page(sectorTable(D,sec,ref));
+}
+
+// Year-by-year sector history: fastest in qualifying, Ferrari's gap, best race pace by team.
+function sectorTable(D,sec,ref){
+  const secs=sec==null?[0,1,2]:[sec];
+  const out=secs.map(s=>{
+    const k=`best_s${s+1}`,av=`avg_s${s+1}`;
+    const rows=D.yrs.slice().reverse().map(y=>{
+      const q=D.sess(y,"Qualifying"),r=D.sess(y,"Race");
+      const qs=q?D.st.filter(x=>x.session_key===q.session_key&&x[k]!=null):[],rs=r?D.st.filter(x=>x.session_key===r.session_key&&x[av]!=null&&x.clean_laps>=8):[];
+      const best=qs.slice().sort((a,b)=>a[k]-b[k])[0];
+      const fer=qs.filter(x=>x.team_id==="fer").sort((a,b)=>a[k]-b[k])[0];
+      const byTeam={};rs.forEach(x=>{if(!x.team_id)return;if(byTeam[x.team_id]==null||+x[av]<byTeam[x.team_id])byTeam[x.team_id]=+x[av]});
+      const tr=Object.entries(byTeam).sort((a,b)=>a[1]-b[1]);
+      const nm=x=>{const d=D.dr.find(z=>z.season===y&&z.driver_number===x.driver_number);return d?.acronym||"#"+x.driver_number};
+      const t=D.tr.find(z=>z.season===y);let mn="—",mx="—";if(t){const P=secPts(t,s).map(p=>p[2]).filter(v=>v!=null);if(P.length){mn=Math.min(...P);mx=Math.max(...P)}}
+      const fr=tr.findIndex(e=>e[0]==="fer");
+      return `<tr><td><b>${y}</b></td><td>${best?`${fmtS(best[k])} <span class="mute">${esc(nm(best))}, ${esc(tm(best.team_id).name)}</span>`:"—"}</td><td>${fer&&best?(fer===best?"Fastest":`+${(fer[k]-best[k]).toFixed(3)}`):"—"}</td><td>${tr.length?`${fmtS(tr[0][1])} <span class="mute">${esc(tm(tr[0][0]).name)}</span>`:"—"}</td><td>${fr>=0?(fr===0?"Fastest":`+${(tr[fr][1]-tr[0][1]).toFixed(3)} (P${fr+1})`):"—"}</td><td>${mn}–${mx}</td></tr>`;
+    }).join("");
+    return `<div class="card" style="margin-bottom:18px;border-top:4px solid ${SECC[s]}"><h3>${SECN[s]}</h3><div class="scroll"><table class="stack"><thead><tr><th>Season</th><th>Fastest in qualifying</th><th>Ferrari gap</th><th>Best race pace (team avg)</th><th>Ferrari in race</th><th>Speed range, km/h</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join("");
+  return `<h2>${sec==null?"Sector history":SECN[sec]+" history"}</h2><p class="mute">Qualifying: each driver's best sector time. Race: each team's best driver's average on clean laps (no out-laps, within 107% of the race's fastest lap). Speed range: slowest and fastest point in the sector on that year's pole lap. The 2026 cars run to new rules, so compare 2026 with earlier years with care.</p>${out}`;
 }
 
 /* ---------- Upgrades ---------- */
