@@ -43,6 +43,11 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .carv a:focus-visible{outline:none}.carv .hp:focus-visible>*{stroke:var(--ink);stroke-width:2}
 .ccl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.ccl a{font-weight:600}.ccl span{margin-left:auto}
 </style>
+<style>
+.bigcar{background:var(--card);border-radius:14px;padding:12px;margin:16px 0 4px;color:var(--ink)}
+.carv .lab line{stroke:var(--mute);stroke-width:1}.carv .lab circle{fill:var(--c)}.carv .lab text{font-size:13px;font-weight:700;fill:var(--ink)}
+.gridcars{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))!important}
+</style>
 </head>
 <body>
 
@@ -203,7 +208,7 @@ async function team(id){
   const ups=S.upgrades.filter(u=>u.team_id===id);
   const els=S.elements.map(e=>{const x=S.tech.find(r=>r.team_id===id&&r.element===e.id);return x?`<tr><td><a href="#tech-${id}.${e.id}">${esc(e.name)}</a></td><td>${esc(x.detail||x.short)}</td></tr>`:""}).join("");
   app.innerHTML=page(`<div class="crumb"><a href="#teams">Teams</a></div><span class="tag">${esc(t.engine)} engine</span><h1>${esc(t.name)}</h1><p>${esc(t.summary)}</p>
-  <div class="kpis"><div><b>P${t.position}</b><span>Championship</span></div><div><b>${t.points}</b><span>Points</span></div><div><b>${t.wins}</b><span>Wins</span></div><div><b>${t.poles}</b><span>Poles</span></div></div>`,"hero")+
+  <div class="bigcar" style="--c:${t.colour}">${carSvg(t,true)}<p class="small mute">Select the front wing, sidepod, rear wing or floor to see how it evolved. Illustration in ${esc(t.name)}'s main livery colours, with its reported sidepod and suspension concept; not an exact replica.</p></div><div class="kpis"><div><b>P${t.position}</b><span>Championship</span></div><div><b>${t.points}</b><span>Points</span></div><div><b>${t.wins}</b><span>Wins</span></div><div><b>${t.poles}</b><span>Poles</span></div></div>`,"hero")+
   page(`${pace.length?trackTypes(pace,id,t.colour):""}<div class="grid2"><div class="card"><h3>Race pace by round</h3><p class="small mute">Best driver's average clean lap, gap to the fastest car, seconds per lap.</p>${pace.length?`<div class="bars">${pace.map(p=>{const g=p.gaps[id];return `<div class="bar"><a href="#race-${p.meeting.meeting_key}">${esc(p.meeting.name.replace(/ Grand Prix/,""))}</a><div class="t"><span style="width:${g==null?0:Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g==null?"—":g<0.0005?"Fastest":"+"+g.toFixed(2)}</span></div>`}).join("")}</div>`:noTiming}</div>
   <div class="card"><h3>Drivers</h3>${drv.length?drv.map(d=>`<a class="tile" style="--c:${t.colour};margin-bottom:8px" href="#driver-${d.driver_number}"><b>${esc(d.full_name)}</b><span>#${d.driver_number}${d.points!=null?` · ${d.points} pts`:""}</span></a>`).join(""):noTiming}
   <h3 style="margin-top:18px">Upgrades</h3>${ups.length?`<p class="small">${new Set(ups.filter(u=>u.kind==="evolution").map(u=>u.meeting_key)).size} rounds with design changes, ${new Set(ups.filter(u=>u.kind==="track").map(u=>u.meeting_key)).size} with track-specific parts. <a href="#evolution-${id}.fw">See how the car evolved, part by part →</a></p>`:`<p class="small mute">No upgrade records loaded yet.</p>`}</div></div>
@@ -347,21 +352,48 @@ function engines(arg){
 /* ---------- Car illustrations ---------- */
 // Original side-view drawings in each team's main livery colours (no logos or sponsor marks).
 const LIV={mer:["#2a2d30","#00a19b"],fer:["#dc0000","#f4f4f4"],rbr:["#1e2a5a","#e2261c"],mcl:["#ff8000","#1a1a1a"],rb:["#eef0f2","#3b6dff"],alp:["#0a6fd6","#ff87bc"],has:["#eeeeee","#d71920"],aud:["#8c9094","#c8102e"],wil:["#0d3e8a","#37bef0"],ast:["#00594f","#cedc00"],cad:["#1a1a1a","#c8a35a"]};
-function carSvg(t){
-  const [a,b]=LIV[t.id]||[t.colour,"#111"],k="#16181a",id=t.id;
-  const hot=(ar,lab,inner)=>`<a class="hp" href="#evolution-${id}.${ar}" aria-label="${esc(t.name)} ${lab}"><title>${esc(lab)}: how it evolved</title>${inner}</a>`;
-  return `<svg class="carv" viewBox="0 0 400 124" role="img" aria-label="${esc(t.name)} car">
-  ${hot("fl","Floor",`<path d="M62 97 L334 95 L340 101 L58 103 Z" fill="${k}"/><path d="M62 97 L334 95 L336 97 L64 99 Z" fill="${b}" opacity=".8"/>`)}
-  <a href="#team-${id}" aria-label="${esc(t.name)} team page"><path d="M22 88 L112 72 L120 90 Z" fill="${a}"/>
-  <path d="M110 72 L168 60 L204 58 L244 50 L268 44 L284 50 L334 80 L334 94 L110 94 Z" fill="${a}"/>
-  <path d="M112 84 L330 84 L332 89 L112 90 Z" fill="${b}"/>
-  <ellipse cx="190" cy="60" rx="20" ry="5" fill="${k}"/><path d="M168 60 Q192 38 226 52" stroke="${k}" stroke-width="5" fill="none"/>
-  <rect x="246" y="42" width="16" height="9" rx="3" fill="${k}"/></a>
-  ${hot("sp","Sidepods & bodywork",`<path d="M148 74 Q158 66 176 66 L250 72 Q288 80 302 94 L148 94 Z" fill="${a}" stroke="${b}" stroke-width="2"/><path d="M150 72 L164 68 L164 92 L150 92 Z" fill="${k}"/>`)}
-  ${hot("rw","Rear wing",`<rect x="336" y="16" width="38" height="56" rx="4" fill="${k}"/><rect x="340" y="20" width="30" height="7" rx="2" fill="${b}"/><rect x="340" y="31" width="30" height="5" rx="2" fill="${a}"/><rect x="330" y="70" width="8" height="16" fill="${k}"/><rect x="336" y="78" width="30" height="6" rx="2" fill="${k}"/>`)}
-  ${hot("fw","Front wing",`<rect x="6" y="76" width="7" height="22" rx="2" fill="${b}"/><rect x="10" y="90" width="72" height="6" rx="2" fill="${k}"/><rect x="14" y="83" width="58" height="4" rx="2" fill="${a}"/>`)}
-  <circle cx="94" cy="92" r="25" fill="#0d0e0f"/><circle cx="94" cy="92" r="13" fill="#3a3e42"/><circle cx="94" cy="92" r="4" fill="${b}"/>
-  <circle cx="300" cy="90" r="28" fill="#0d0e0f"/><circle cx="300" cy="90" r="14" fill="#3a3e42"/><circle cx="300" cy="90" r="4" fill="${b}"/>
+// Sidepod and suspension shapes follow each team's concept as reported (tech table "sp" and "sus").
+// iT/iB: inlet top/bottom, rE: height where the bodywork meets the floor at the coke, drop: 0 = gentle ramp, 1 = steep downwash,
+// u: undercut depth (negative = belly), ub: underbite lip, pull: pull-rod front suspension.
+const POD={rbr:{iT:150,iB:172,rE:184,drop:0,u:12},rb:{iT:150,iB:172,rE:186,drop:.3,u:14},mer:{iT:148,iB:175,rE:188,drop:.6,u:18,ub:1},
+  wil:{iT:142,iB:176,rE:188,drop:.6,u:14,ub:1,pull:1},alp:{iT:150,iB:170,rE:190,drop:.7,u:24,pull:1},ast:{iT:148,iB:166,rE:192,drop:1,u:16},
+  aud:{iT:152,iB:178,rE:190,drop:.8,u:-6},cad:{iT:156,iB:168,rE:190,drop:.6,u:12,pull:1},fer:{iT:146,iB:174,rE:189,drop:.7,u:16,box:1},
+  has:{iT:150,iB:174,rE:188,drop:.5,u:12},mcl:{iT:150,iB:172,rE:188,drop:.5,u:14}};
+function carSvg(t,big){
+  const [a,b]=LIV[t.id]||[t.colour,"#111"],k="#141618",id=t.id,g=`g${id}${big?"b":""}`;
+  const P=POD[id]||POD.mcl,{iT,iB,rE,drop,u}=P;
+  const hot=(ar,lab,inner)=>`<a class="hp" href="#evolution-${id}.${ar}" aria-label="${esc(t.name)} ${lab}: how it evolved"><title>${esc(lab)}: how it evolved</title>${inner}</a>`;
+  const c1x=450+drop*-10,c1y=iT+drop*26,c2x=540-drop*60,c2y=rE-18+drop*14;
+  const pod=`M405 ${iT} C${c1x} ${c1y} ${c2x} ${c2y} 612 ${rE} L612 199 L478 199 C450 199 432 ${iB+u} 420 ${iB} Z`;
+  const inlet=`M405 ${iT} L417 ${iT+2} L421 ${iB} L${P.ub?398:409} ${iB+(P.ub?2:0)} Z`;
+  const box=P.box?`<path d="M414 104 L446 96 L452 108 L420 116 Z" fill="${a}"/><ellipse cx="432" cy="106" rx="9" ry="5" fill="${k}"/>`:`<path d="M410 102 L448 90 L456 106 L418 118 Z" fill="${a}"/><ellipse cx="432" cy="103" rx="12" ry="7" fill="${k}"/>`;
+  const fs=P.pull?`<line x1="178" y1="176" x2="262" y2="182" stroke="${k}" stroke-width="3"/><line x1="180" y1="184" x2="262" y2="160" stroke="#555" stroke-width="2"/>`:`<line x1="178" y1="186" x2="262" y2="150" stroke="#555" stroke-width="2"/><line x1="178" y1="176" x2="262" y2="170" stroke="${k}" stroke-width="3"/>`;
+  const wheel=(cx,cy,r)=>`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${g}t)"/><circle cx="${cx}" cy="${cy}" r="${r*.74}" fill="none" stroke="${b}" stroke-width="2" opacity=".85"/><circle cx="${cx}" cy="${cy}" r="${r*.52}" fill="#2b2f33"/>${[0,60,120,180,240,300].map(d=>`<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(d*Math.PI/180)*r*.5).toFixed(1)}" y2="${(cy+Math.sin(d*Math.PI/180)*r*.5).toFixed(1)}" stroke="#4a4f55" stroke-width="3"/>`).join("")}<circle cx="${cx}" cy="${cy}" r="${r*.16}" fill="${b}"/><circle cx="${cx}" cy="${cy}" r="${r*.07}" fill="${k}"/></g>`;
+  const tech=el=>{const x=S.tech.find(r=>r.team_id===id&&r.element===el);return x?x.short:""};
+  const lab=(x,y,lx,ly,txt,anchor="start")=>txt?`<g class="lab"><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}"/><circle cx="${lx}" cy="${ly}" r="3"/><text x="${x}" y="${y-6}" text-anchor="${anchor}">${esc(txt)}</text></g>`:"";
+  return `<svg class="carv${big?" big":""}" viewBox="${big?"0 0 800 290":"18 52 764 192"}" role="img" aria-label="Illustration of the ${esc(t.name)} car, side view">
+  <defs><linearGradient id="${g}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <radialGradient id="${g}t"><stop offset=".72" stop-color="#26292c"/><stop offset=".9" stop-color="#101113"/><stop offset="1" stop-color="#050506"/></radialGradient></defs>
+  <ellipse cx="400" cy="234" rx="370" ry="7" fill="#000" opacity=".18"/>
+  ${hot("fl","Floor",`<path d="M150 204 L660 202 L722 178 L728 186 L668 212 L146 214 Z" fill="${k}"/><path d="M150 204 L660 202 L664 205 L152 207 Z" fill="${b}" opacity=".75"/><rect x="250" y="212" width="360" height="3" fill="#7a5a2a"/>`)}
+  ${fs}<line x1="600" y1="178" x2="650" y2="168" stroke="${k}" stroke-width="3"/><line x1="600" y1="192" x2="650" y2="186" stroke="#555" stroke-width="2"/>
+  <a href="#team-${id}" aria-label="${esc(t.name)} team page"><title>${esc(t.name)} team page</title>
+   <path d="M60 176 C120 166 200 154 262 146 L264 180 L72 184 Z" fill="${a}"/><path d="M60 176 C120 166 200 154 262 146 L264 180 L72 184 Z" fill="url(#${g}a)"/>
+   <path d="M260 146 L330 134 L410 126 L452 100 L470 102 L560 128 L690 162 L700 176 L690 196 L262 200 Z" fill="${a}"/>
+   <path d="M260 146 L330 134 L410 126 L452 100 L470 102 L560 128 L690 162 L700 176 L690 196 L262 200 Z" fill="url(#${g}a)"/>
+   <path d="M66 180 L262 170 L690 176 L692 184 L262 182 L70 186 Z" fill="${b}"/>
+   <path d="M470 104 L640 150 L640 156 L470 112 Z" fill="${b}" opacity=".9"/>
+   <path d="M330 134 Q365 124 404 128 L400 138 Q366 134 332 140 Z" fill="${k}"/>
+   <circle cx="372" cy="118" r="15" fill="${b}"/><path d="M360 113 Q372 106 386 113 L386 120 Q372 116 360 120 Z" fill="${k}"/>
+   <path d="M318 136 Q356 92 420 110" stroke="${k}" stroke-width="7" fill="none" stroke-linecap="round"/><line x1="356" y1="104" x2="360" y2="134" stroke="${k}" stroke-width="5"/>
+   ${box}<rect x="380" y="140" width="18" height="7" rx="3" fill="${k}"/><line x1="389" y1="147" x2="396" y2="${iT}" stroke="${k}" stroke-width="2"/>
+   <path d="M690 162 L716 168 L716 184 L690 186 Z" fill="${k}"/><rect x="690" y="150" width="20" height="7" rx="3" fill="#3a3e42"/></a>
+  ${hot("sp","Sidepods & bodywork",`<path d="${pod}" fill="${a}"/><path d="${pod}" fill="url(#${g}a)"/><path d="${inlet}" fill="${k}"/>${u>0?`<path d="M422 ${iB+2} C434 ${iB+u} 452 199 478 199 L422 199 Z" fill="#000" opacity=".35"/>`:""}${[0,1,2,3].map(i=>`<rect x="${500+i*16}" y="${iT+8+i*5+drop*6}" width="10" height="4" rx="1.5" fill="${k}" opacity=".7"/>`).join("")}`)}
+  ${hot("rw","Rear wing",`<path d="M686 58 L762 54 L766 150 L690 152 Z" fill="${k}"/><path d="M692 64 L758 60 L756 74 L694 78 Z" fill="${b}"/><path d="M694 84 L756 80 L754 92 L696 96 Z" fill="${a}"/><path d="M694 84 L756 80 L754 92 L696 96 Z" fill="url(#${g}a)"/><path d="M712 96 Q706 130 700 162" stroke="${k}" stroke-width="5" fill="none"/><path d="M706 164 L752 160 L752 170 L708 174 Z" fill="${k}"/>`)}
+  ${hot("fw","Front wing",`<path d="M28 150 L44 148 L46 204 L30 206 Z" fill="${b}"/><path d="M44 196 L150 190 L152 198 L46 204 Z" fill="${k}"/><path d="M48 186 L134 178 L136 185 L50 192 Z" fill="${a}"/><path d="M52 176 L118 166 L120 172 L54 182 Z" fill="${k}"/><path d="M52 176 L118 166 L120 172 L54 182 Z" fill="${b}" opacity=".35"/>`)}
+  <path d="M150 168 Q172 158 196 164 L198 172 L152 176 Z" fill="${k}"/><path d="M572 168 Q600 158 628 166 L628 176 L574 178 Z" fill="${k}"/>
+  ${wheel(178,190,42)}${wheel(600,188,46)}
+  ${big?lab(14,264,80,196,"Front wing: "+tech("fw"))+lab(150,30,226,166,"Front suspension: "+tech("sus"))+lab(400,30,470,150,"Sidepods: "+tech("sp"))+lab(790,30,724,70,tech("rw")?"Rear wing: "+tech("rw"):"","end"):""}
   </svg>`;
 }
 function grid(){
