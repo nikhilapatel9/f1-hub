@@ -247,6 +247,7 @@ p.big{font-size:20px;margin:4px 0}p.big b{font-size:40px;font-weight:900;color:v
 .hero .tprof>div{background:#14171c;border-color:#262b33}.hero .tprof b{color:#eef1f5}
 .tprof{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin-bottom:14px}.tprof>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--team);padding:12px 14px}.tprof span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-family:var(--mono)}.tprof b{font-family:var(--disp);font-size:20px}.tprof small{font-family:Barlow,sans-serif;font-weight:500;color:var(--mute);font-size:13px}
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-top:2px solid var(--team)}.tstats div{padding:10px 12px 8px 0;border-right:1px solid var(--line)}.tstats b{display:block;font-family:var(--disp);font-style:italic;font-weight:900;font-size:36px;line-height:1}.tstats span{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:var(--mute)}
+.ptl{list-style:none;padding:0;margin:8px 0 0;border-left:3px solid var(--team);}.ptl li{padding:0 0 12px 14px;position:relative}.ptl li:before{content:"";position:absolute;left:-7px;top:6px;width:11px;height:11px;background:var(--team)}.ptl-r{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.ptl-u{font-size:15px;margin-top:4px}.ptl-k{display:inline-block;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;margin-right:6px;background:var(--line);color:var(--ink,#222)}.ptl-k.k-evolution{background:var(--team);color:#fff}
 .h2h{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.h2hn b{font-family:var(--disp);font-size:22px}.h2hn span{display:block;font-size:13px;color:var(--mute)}.h2hn a{text-decoration:none}.h2hn.r{text-align:right}
 .h2hr{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;align-items:center;margin:6px 0;position:relative}.h2hr .v:last-of-type{text-align:right}.h2hr small{grid-column:1/-1;text-align:center;margin-top:-4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .h2hb{display:flex;height:14px;background:var(--line);overflow:hidden}.h2hb i{display:block;height:100%}
@@ -526,6 +527,20 @@ const CAR=`<svg class="dia" viewBox="0 0 400 860" role="img" aria-label="Top vie
 <g class="hot" data-el="ex" tabindex="0" role="button" aria-label="Exhaust wing"><rect class="shape" x="186" y="722" width="28" height="30" rx="6" fill="var(--car2)"/></g>
 <g class="hot" data-el="rw" tabindex="0" role="button" aria-label="Rear wing"><path class="shape" d="M96 770 L304 770 L304 820 L96 820 Z" fill="var(--car)"/></g>
 <text x="200" y="44" text-anchor="middle">Front wing</text><text x="200" y="848" text-anchor="middle">Rear wing</text></svg>`;
+// Which FIA upgrade declarations belong to each part on the car diagram.
+const PART_UPS={fw:u=>u.area==="fw",sus:u=>/suspension/.test(u.part||""),def:u=>u.area==="fl"&&u.part==="front",sp:u=>u.area==="sp",
+  fl:u=>(u.area==="fl"&&(u.part==="body"||u.part==="edge"))||u.part==="rear corner",dif:u=>u.area==="fl"&&u.part==="dif",
+  ex:u=>/exhaust/.test(u.part||""),rw:u=>u.area==="rw",lay:()=>false};
+const KIND_LBL={evolution:"Design change",track:"Track-specific",reliability:"Reliability fix"};
+function partTimeline(tid,el){
+  const f=PART_UPS[el]||(()=>false),order=m=>S.meetings.findIndex(x=>x.meeting_key===m);
+  const ups=S.upgrades.filter(u=>u.team_id===tid&&f(u)).sort((a,b)=>order(a.meeting_key)-order(b.meeting_key));
+  if(el==="lay")return `<p class="mute">Wheelbase and layout are fixed for the season, so there are no round-by-round changes.</p>`;
+  if(!ups.length)return `<p class="mute">No upgrades to this part were declared to the FIA in 2026.</p>`;
+  const by=new Map();ups.forEach(u=>{if(!by.has(u.meeting_key))by.set(u.meeting_key,[]);by.get(u.meeting_key).push(u)});
+  const ev=ups.filter(u=>u.kind==="evolution").length;
+  return `<p class="small mute">${ups.length} declaration${ups.length>1?"s":""} across ${by.size} round${by.size>1?"s":""}: ${ev} design change${ev===1?"":"s"}, ${ups.length-ev} track-specific or reliability.</p><ol class="ptl">${[...by].map(([mk,us])=>{const m=S.meetings.find(x=>x.meeting_key===mk);return `<li><a class="ptl-r" href="#race-${mk}">${m?`R${m.round??"–"} ${esc(rname(m).replace(" GP",""))}`:"Round"}</a>${us.map(u=>`<div class="ptl-u"><span class="ptl-k k-${esc(u.kind)}">${KIND_LBL[u.kind]||esc(u.kind||"")}</span><b>${esc(u.component||"")}</b> ${esc(u.description||"")}${u.source?` <a class="small" href="${esc(u.source)}" target="_blank" rel="noopener">FIA ↗</a>`:""}</div>`).join("")}</li>`}).join("")}</ol>`;
+}
 function tech(arg){
   let [tid,el]=(arg||"fer.rw").split(".");if(!S.teams.some(t=>t.id===tid))tid="fer";if(!S.elements.some(e=>e.id===el))el="rw";
   const t=tm(tid),e=S.elements.find(x=>x.id===el),mine=S.tech.find(r=>r.team_id===tid&&r.element===el);
@@ -533,9 +548,10 @@ function tech(arg){
   app.innerHTML=page(`<h1>Car tech</h1><p class="mute">Choose a team, then tap a part of the car. A generic 2026 layout, not any team's actual shape.</p>
   <div class="chips">${S.teams.map(x=>`<a class="chip" href="#tech-${x.id}.${el}" aria-pressed="${x.id===tid}" style="text-decoration:none"><i style="background:${x.colour}"></i>${esc(x.name)}</a>`).join("")}</div>
   <div class="explore"><div class="card">${CAR}<div class="ellist">${S.elements.map(x=>`<a href="#tech-${tid}.${x.id}" style="text-decoration:none"><button tabindex="-1" aria-pressed="${x.id===el}">${esc(x.name)}</button></a>`).join("")}</div></div>
-  <div class="card"><span class="tag">${esc(t.name)}</span><h2>${esc(e.name)}</h2><p style="font-size:18px">${esc(mine?.detail||mine?.short||"Not singled out in the technical coverage reviewed.")}</p>
+  <div class="card"><span class="tag">${esc(t.name)}</span><h2>${esc(e.name)}</h2><p style="font-size:18px">${esc(mine?.detail||mine?.short||"Not singled out in the technical coverage reviewed.")}</p>${mine?.source?`<p class="small"><a href="${esc(mine.source)}" target="_blank" rel="noopener">Source ↗</a></p>`:""}
+  <div class="sec"><h3>How it developed, round by round</h3>${partTimeline(tid,el)}</div>
   <div class="sec"><h3>What this part does</h3><p>${esc(e.what)}</p></div><div class="sec"><h3>What it did to lap time</h3><p>${esc(e.lap_time)}</p></div>
-  <div class="sec"><h3>Every team's solution</h3><ul class="others">${S.teams.map(x=>{const r=S.tech.find(y=>y.team_id===x.id&&y.element===el);return `<li class="${x.id===tid?"cur":""}"><b><span class="dot" style="background:${x.colour}"></span><a href="#team-${x.id}">${esc(x.name)}</a></b><span>${esc(r?.detail||"—")}</span></li>`}).join("")}</ul></div>
+  <div class="sec"><h3>Every team's solution</h3><ul class="others">${S.teams.map(x=>{const r=S.tech.find(y=>y.team_id===x.id&&y.element===el);return `<li class="${x.id===tid?"cur":""}"><b><span class="dot" style="background:${x.colour}"></span><a href="#team-${x.id}">${esc(x.name)}</a></b><span>${esc(r?.detail||"—")}${el!=="lay"?` <a class="small" href="#tech-${x.id}.${el}">${S.upgrades.filter(u=>u.team_id===x.id&&(PART_UPS[el]||(()=>false))(u)).length} upgrades →</a>`:""}</span></li>`}).join("")}</ul></div>
   <div class="sec"><h3>2027 rules</h3><p>${esc(e.rules_2027)}</p><div class="f27"><b>Ferrari's move:</b> ${esc(e.ferrari_2027)}</div></div></div></div>`);
   document.querySelectorAll(".hot").forEach(g=>{g.classList.toggle("on",g.dataset.el===el);const go=()=>location.hash=`tech-${tid}.${g.dataset.el}`;g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
 }
