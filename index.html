@@ -164,7 +164,7 @@ async function boot(){
   drivers.sort((a,b)=>(b.points??-1)-(a.points??-1));
   const ran=new Set(run.map(x=>x.meeting_key));
   // A round whose race was loaded but has no results didn't run (e.g. a cancelled event).
-  meetings.forEach(m=>{const r=sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");m.ran=ran.has(m.meeting_key);m.cancelled=!!(r&&r.ingested_at&&!m.ran)});
+  meetings.forEach(m=>{const r=sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");m.ran=ran.has(m.meeting_key);m.cancelled=!!(r&&(r.ingested_at||r.ingest_error)&&!m.ran)});
   Object.assign(S,{teams,elements,tech,engines,meetings,sessions,drivers,upgrades});
   const ing=sessions.filter(s=>s.ingested_at).length;
   $("status").textContent=meetings.length?`${ran.size} rounds with race results; ${ing} of ${sessions.length} sessions loaded with lap data${ing<sessions.length?" (loading continues automatically)":""}.`:"Timing data (results, laps, stints) has not been loaded yet.";
