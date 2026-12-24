@@ -224,8 +224,9 @@ async function home(){
   const mini=ck=>{const o=om.get(ck);if(!o?.pts)return `<div class="tmini empty-t">Layout loading</div>`;const pr=projector(o.pts,200,130,10);return `<svg class="tmini" viewBox="0 0 200 130" aria-hidden="true"><path d="${smoothPath(o.pts.map(pr))} Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`};
   const links=l=>`<div class="chips">${l.map(([h,n])=>`<a class="chip" href="${h}">${n}</a>`).join("")}</div>`;
   const shead=(n,id,t,d)=>`<div class="shead" id="${id}"><span class="snum">${n}</span><div><h2>${t}</h2><p class="mute">${d}</p></div></div>`;
-  app.innerHTML=page(`<h1>${esc(t1.name)} won the first season of the new rules by ${t1.points-t2.points} points; Ferrari's car was the best in slow corners but lost on the straights.</h1>
-  <p class="mute">The 2026 season and the road to 2027, in three parts: the cars, the tracks, and what's new in the data.</p>
+  const champ=S.drivers[0];
+  app.innerHTML=page(`<h1>F1 hub</h1>
+  <div class="kpis"><div><b>${esc(t1.name)}</b><span>Constructors' champion · ${t1.points} pts (+${t1.points-t2.points})</span></div>${champ?`<div><b>${esc(champ.full_name.split(" ").slice(-1)[0])}</b><span>Most driver points · ${champ.points??"—"} pts</span></div>`:""}<div><b>${S.meetings.filter(m=>m.ran).length}</b><span>2026 rounds with results</span></div><div><b>${S.upgrades.length}</b><span>FIA upgrade declarations</span></div></div>
   <div class="kpis"><a href="#home-cars"><b>Cars</b><span>${S.teams.length} teams · ${S.upgrades.length} upgrades</span></a><a href="#home-tracks"><b>Tracks</b><span>${circ.length} circuits · 2027 calendar</span></a><a href="#home-news"><b>News</b><span>Latest results and changes</span></a></div>`,"hero")+
   page(shead(1,"home-cars","Cars","Every car in 3D, the teams and the people who run them, each part compared across the grid, the engines, and how designs changed race by race.")+
     links([["/car","3D garage"],["#teams","Teams"],["#people","Team people"],["#drivers","Drivers"],["#tech","Parts"],["#engines","Engines"],["#evolution","Design evolution"],["#upgrades","Upgrades"],["#ferrari","Ferrari 2027"]])+
