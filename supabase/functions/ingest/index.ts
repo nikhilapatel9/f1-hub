@@ -126,9 +126,22 @@ async function session(key: number) {
 const enc = encodeURIComponent;
 // One lap's car positions (x, y in metres on OpenF1's circuit grid) joined to speed, for layout and racing lines.
 async function trace(key: number) {
-  const { data: top } = await db.from("results").select("driver_number,position").eq("session_key", key).not("position", "is", null).order("position").limit(3);
+  // From 2026 every team's best qualifier is traced (for corner speeds by team); earlier seasons keep the top 3.
+  const season = await seasonOf(key);
+  const { data: res } = await db.from("results").select("driver_number,position").eq("session_key", key).not("position", "is", null).order("position");
+  const { data: sd } = await db.from("session_drivers").select("driver_number,team_id").eq("session_key", key);
+  const { data: done } = await db.from("traces").select("driver_number").eq("session_key", key);
+  const seenT = new Set<string>(), top: any[] = [];
+  for (const r of res ?? []) {
+    if (season < 2026) { if (top.length < 3) top.push(r); continue; }
+    const t = sd?.find((x) => x.driver_number === r.driver_number)?.team_id;
+    if (!t || seenT.has(t)) continue; seenT.add(t); top.push(r);
+  }
+  const t00 = Date.now();
   let n = 0;
-  for (const r of top ?? []) {
+  for (const r of top) {
+    if (done?.some((d) => d.driver_number === r.driver_number)) continue;
+    if (Date.now() - t00 > 115e3) return { session_key: key, traces: n, partial: true };
     const { data: best } = await db.from("laps").select("lap_number,lap_duration,s1,s2,s3").eq("session_key", key).eq("driver_number", r.driver_number)
       .not("lap_duration", "is", null).order("lap_duration").limit(1);
     if (!best?.length) continue;
