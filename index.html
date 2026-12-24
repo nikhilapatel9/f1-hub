@@ -402,7 +402,7 @@ async function team(id){
   const recent=evo.slice().sort((x,y)=>{const mx=S.meetings.find(m=>m.meeting_key===x.meeting_key),my=S.meetings.find(m=>m.meeting_key===y.meeting_key);return String(my?.date_start).localeCompare(String(mx?.date_start))}).slice(0,6);
   const nav=`<nav class="tnav" aria-label="On this page"><a href="#team-${id}" data-j="t-car">1 · Car & parts</a><a href="#team-${id}" data-j="t-eng">2 · Engine</a><a href="#team-${id}" data-j="t-up">3 · Upgrades</a><a href="#team-${id}" data-j="t-ppl">4 · People</a><a href="#team-${id}" data-j="t-res">5 · Results</a></nav>`;
   app.innerHTML=page(`<div class="crumb"><a href="#cars">Cars</a> · <a href="#cars">Constructors</a></div><span class="tag">${esc(t.engine)} engine</span><h1>${esc(t.name)}</h1><p>${esc(t.summary)}</p>
-  <div class="tprof"><div><span>Base</span><b>${esc(TEAM_BASE[id]||"—")}</b></div><div><span>Team principal</span><b>${TD.tp?esc(TD.tp.name):"—"}</b></div><div><span>Technical lead</span><b>${TD.td?`${esc(TD.td.name)} <small>${esc(TD.td.role)}</small>`:"—"}</b></div><div><span>Car · engine</span><b>${esc(TD.car?.car||"—")} · ${esc(t.engine)}</b></div><div><span>2026</span><b>P${t.position} · ${t.points} pts · ${t.wins} wins</b></div></div>${nav}`,"hero")+
+  <div class="tprof"><div><span>Base</span><b>${esc(TEAM_BASE[id]||"—")}</b></div><div><span>${TD.tp&&!/principal/i.test(TD.tp.role)?"Team boss":"Team principal"}</span><b>${TD.tp?esc(TD.tp.name):"—"}</b></div><div><span>Technical lead</span><b>${TD.td?`${esc(TD.td.name)} <small>${esc(TD.td.role)}</small>`:"—"}</b></div><div><span>Car · engine</span><b>${esc(TD.car?.car||"—")} · ${esc(t.engine)}</b></div><div><span>2026</span><b>P${t.position} · ${t.points} pts · ${t.wins} wins</b></div></div>${nav}`,"hero")+
   // 1. Car & parts
   page(`<h2 id="t-car">1 · Car & parts</h2><div class="bigcar" style="--c:${t.colour}">${window.F1_CARS[t.id]?`<a class="cimg big" href="/car?team=${t.id}">${window.F1_CARS[t.id].live?window.F1_CAR_LIVE(t.id):`<img data-car="${t.id}" alt="${esc(t.name)} ${esc(window.F1_CARS[t.id].car)}">`}<span>Open in the 3D garage →</span></a><p class="small mute">${window.F1_CAR_CREDIT(t.id)}</p>`:`${carSvg(t,true)}<p class="small mute">Illustration in ${esc(t.name)}'s colours; no openly licensed 3D model of this car is available yet.</p>`}</div>
   <div class="card" style="margin-top:18px"><h3>${esc(TD.car?.car||t.name)}, part by part</h3><div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>${esc(t.name)}'s solution</th></tr></thead><tbody>${els||`<tr><td colspan="2" class="mute">No team-specific design detail in the coverage reviewed.</td></tr>`}</tbody></table></div><p class="small"><a href="#tech">Compare each part across all teams →</a></p></div>`)+
@@ -1153,7 +1153,7 @@ async function teamDetail(id){
   const [res,pace,PEO,mx]=await Promise.all([seasonResults(),teamPace(),api("people?select=*&order=sort").catch(()=>[]),matrixData()]);
   const st=teamStats(res,id);
   const lead=PEO.filter(p=>p.team_id===id&&p.func==="lead"),tech=PEO.filter(p=>p.team_id===id&&p.func==="tech");
-  const tp=lead.find(p=>/principal/i.test(p.role))||lead[0],td=tech[0];
+  const tp=lead.find(p=>/principal/i.test(p.role)&&!/until/i.test(p.role))||lead[0],td=tech[0];
   const car=window.F1_CARS[id];
   // Points by round (cumulative) for this team vs the leader
   const rounds=S.meetings.filter(m=>m.ran);

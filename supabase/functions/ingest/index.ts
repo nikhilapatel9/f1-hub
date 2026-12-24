@@ -58,9 +58,12 @@ async function meetings(year: number) {
   const all = await get(`/meetings?year=${year}`).catch((e) => { if (String(e).includes("404")) return []; throw e; });
   const ms = all.filter((m) => year >= 2027 || !/test/i.test(m.meeting_name));
   ms.sort((a, b) => a.date_start.localeCompare(b.date_start));
+  // Rounds that were called off (meetings.cancelled, set by hand) get no round number, so later rounds keep the official numbering.
+  const { data: off } = await db.from("meetings").select("meeting_key").eq("season", year).eq("cancelled", true);
+  const cx = new Set((off ?? []).map((m) => m.meeting_key));
   let rnd = 0;
-  await upsert("meetings", ms.map((m) => { const t = /test/i.test(m.meeting_name); if (!t) rnd++; return {
-    meeting_key: m.meeting_key, season: year, round: t ? 0 : rnd, name: m.meeting_name, is_test: t,
+  await upsert("meetings", ms.map((m) => { const t = /test/i.test(m.meeting_name), c = cx.has(m.meeting_key); if (!t && !c) rnd++; return {
+    meeting_key: m.meeting_key, season: year, round: t ? 0 : c ? null : rnd, name: m.meeting_name, is_test: t,
     country: m.country_name, circuit: m.circuit_short_name, circuit_key: m.circuit_key, date_start: m.date_start.slice(0, 10),
   }; }), "meeting_key");
   // Link the announced calendar to OpenF1's meetings by date, so the calendar page picks up session times and results.
@@ -100,12 +103,14 @@ async function session(key: number) {
   }
   const res = await get(`/session_result?session_key=${key}`);
   const grid = await get(`/starting_grid?session_key=${key}`).catch(() => []);
-  const g = new Map(grid.map((x: any) => [x.driver_number, x.position]));
+  // Positions can come back as text such as "RT" (retired) or "PL" (pit lane): store a number or null.
+  const int = (v: any) => { const n = Number(v); return v == null || v === "" || !Number.isFinite(n) ? null : Math.trunc(n); };
+  const g = new Map(grid.map((x: any) => [x.driver_number, int(x.position)]));
   if (res.length) {
     await upsert("results", res.map((r) => ({
-      session_key: key, driver_number: r.driver_number, position: r.position ?? null,
-      points: r.points ?? null, gap: r.gap_to_leader == null ? null : String(r.gap_to_leader),
-      status: r.dnf ? "DNF" : r.dns ? "DNS" : r.dsq ? "DSQ" : "Finished", grid: g.get(r.driver_number) ?? null,
+      session_key: key, driver_number: r.driver_number, position: int(r.position),
+      points: Number.isFinite(Number(r.points)) && r.points != null ? Number(r.points) : null, gap: r.gap_to_leader == null ? null : String(r.gap_to_leader),
+      status: r.dnf || r.position === "RT" ? "DNF" : r.dns ? "DNS" : r.dsq ? "DSQ" : "Finished", grid: g.get(r.driver_number) ?? null,
     })), "session_key,driver_number");
   }
   const laps = await get(`/laps?session_key=${key}`);
