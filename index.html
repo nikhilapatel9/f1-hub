@@ -282,7 +282,7 @@ const tm=id=>S.teams.find(t=>t.id===id)||{name:"—",colour:"#888"};
 async function boot(){
   const [teams,elements,tech,engines,meetings,sessions,drivers,upgrades,stand,run,off]=await Promise.all([
     api("teams?select=*&order=position"),api("elements?select=*&order=sort"),apiAll("tech?select=*"),api("engines?select=*&order=fia_rank"),
-    api("meetings?select=*&season=eq.2026&order=round"),api("sessions?select=*&order=date_start"),api("drivers?select=*&season=eq.2026"),
+    api("meetings?select=*&season=eq.2026&order=date_start"),api("sessions?select=*&order=date_start"),api("drivers?select=*&season=eq.2026"),
     apiAll("upgrades?select=*&order=meeting_key"),api("driver_standings?select=*"),api("rounds_run?select=meeting_key"),api("official_standings?select=*&season=eq.2026&kind=eq.driver").catch(()=>[])]);
   {const mk=new Set(meetings.map(m=>m.meeting_key));sessions.splice(0,sessions.length,...sessions.filter(x=>mk.has(x.meeting_key)))}
   const st=new Map(stand.map(x=>[x.driver_number,x]));
@@ -293,7 +293,7 @@ async function boot(){
   drivers.sort((a,b)=>(a.pos??999)-(b.pos??999)||(b.points??-1)-(a.points??-1));
   const ran=new Set(run.map(x=>x.meeting_key));
   // A round whose race was loaded but has no results didn't run (e.g. a cancelled event).
-  meetings.forEach(m=>{const r=sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");m.ran=ran.has(m.meeting_key);m.cancelled=!!(r&&(r.ingested_at||r.ingest_error)&&!m.ran)});
+  meetings.forEach(m=>{const r=sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Race");m.ran=ran.has(m.meeting_key);m.cancelled=!!m.cancelled||!!(r&&(r.ingested_at||r.ingest_error)&&!m.ran)});
   Object.assign(S,{teams,elements,tech,engines,meetings,sessions,drivers,upgrades});
   const ing=sessions.filter(s=>s.ingested_at).length;
   $("status").textContent=meetings.length?`${ran.size} rounds with race results; ${ing} of ${sessions.length} sessions loaded with lap data${ing<sessions.length?" (loading continues automatically)":""}.`:"Timing data (results, laps, stints) has not been loaded yet.";
@@ -470,7 +470,7 @@ async function driver(n){
 /* ---------- Races ---------- */
 function races(){
   if(!S.meetings.length){app.innerHTML=page(`<h1>Races</h1>${noTiming}`);return}
-  app.innerHTML=page(`<h1>Races</h1><div class="grid3">${S.meetings.map(m=>`<a class="tile" href="#race-${m.meeting_key}" style="${m.cancelled?"opacity:.55":""}"><b>${m.round}. ${esc(m.name.replace(/ Grand Prix/,""))}</b><span>${esc(m.circuit||"")} · ${esc(m.date_start||"")} · ${m.cancelled?"Did not run":esc(m.track_type||"")}</span></a>`).join("")}</div>`);
+  app.innerHTML=page(`<h1>Races</h1><div class="grid3">${S.meetings.map(m=>`<a class="tile" href="#race-${m.meeting_key}" style="${m.cancelled?"opacity:.55":""}"><b>${m.round!=null?m.round+". ":""}${esc(m.name.replace(/ Grand Prix/,""))}</b><span>${esc(m.circuit||"")} · ${esc(m.date_start||"")} · ${m.cancelled?"Cancelled, did not run":esc(m.track_type||"")}</span></a>`).join("")}</div>`);
 }
 // Lap times through the race for the top finishers; pit, safety-car and outlier laps are left out.
 function lapChart(laps,nums,label,colour){
@@ -509,7 +509,7 @@ async function race(key){
   }
   if(m.cancelled)body=`<div class="empty">This round is on the calendar data but has no race results, so it didn't run.</div>`;
   const ups=S.upgrades.filter(u=>u.meeting_key===m.meeting_key);
-  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}${m.circuit_key?` · <a href="#track-${m.circuit_key}">Track layout, sectors and racing lines →</a>`:""}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(upChip).join("")}<p class="small"><a href="${esc(ups[0].source)}" target="_blank" rel="noopener">FIA document ↗</a></p></div>`:""));
+  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">${m.round!=null?"Round "+m.round:"Cancelled"} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}${m.circuit_key?` · <a href="#track-${m.circuit_key}">Track layout, sectors and racing lines →</a>`:""}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(upChip).join("")}<p class="small"><a href="${esc(ups[0].source)}" target="_blank" rel="noopener">FIA document ↗</a></p></div>`:""));
 }
 
 /* ---------- Car tech ---------- */
