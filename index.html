@@ -81,7 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .nav .scroll{overflow-x:auto;scrollbar-width:none}
 </style>
 <header class="nav"><div class="wrap"><b>F1 hub</b><nav class="scroll" id="nav">
-<a href="#home" data-s="home">Home</a><a href="#cars" data-s="cars">Cars</a><a href="#tracks" data-s="tracks">Tracks</a><a href="#news" data-s="news">News</a>
+<a href="#home" data-s="home">Home</a><a href="#cars" data-s="cars">Cars</a><a href="#tracks" data-s="tracks">Tracks</a>
 </nav></div><div class="sub" hidden><div class="wrap"><nav class="scroll" id="subnav"></nav></div></div></header>
 
 <style>
@@ -206,7 +206,7 @@ function route(){
   document.documentElement.style.setProperty("--team","#e2261c");
   const [k,...rest]=h.split("-");const id=rest.join("-");
   setNav(k);
-  const r={home,cars,teams,team,people,drivers,driver,races,race,tracks,track,overtakes,calendar,news,tech,engines,evolution,upgrades,ferrari}[k]||home;
+  const r={home,cars,teams,team,people,drivers,driver,races,race,tracks,track,overtakes,calendar,tech,engines,evolution,upgrades,ferrari}[k]||home;
   Promise.resolve(r(id)).then(()=>document.querySelectorAll("img[data-car]").forEach(async im=>{const u=await window.F1_CAR_THUMB(im.dataset.car);if(u)im.src=u;else im.closest(".cimg")?.classList.add("noimg")})).catch(e=>{app.innerHTML=page(`<div class="empty">Couldn't load this page (${esc(e.message)}).</div>`)});
   scrollTo(0,0);
 }
@@ -221,7 +221,7 @@ function home(){
   <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.filter(m=>m.ran).length||"—"}</b><span>Rounds with results</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+page(grid())+
   page(`<div class="grid2"><div class="card"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Points by engine family</h3><div class="bars">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const e=S.engines.find(x=>x.name===n)||{};return `<div class="bar"><a href="#engines">${esc(n)}</a><div class="t"><span style="width:${v/1325*100}%;background:${e.colour||"#888"}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
-  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#cars","Cars","Garage, teams, people, parts, engines"],["#tracks","Tracks","Layouts, sectors, racing lines"],["#overtakes","Overtakes","Every pass, track by track and corner by corner"],["#calendar","2027 calendar","Testing and 24 rounds, auto-updating"],["#news","News","Headlines from F1 outlets, every 30 minutes"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
+  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#cars","Cars","Garage, teams, people, parts, engines"],["#tracks","Tracks","Layouts, sectors, racing lines"],["#overtakes","Overtakes","Every pass, track by track and corner by corner"],["#calendar","2027 calendar","Testing and 24 rounds, auto-updating"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
 }
 
 /* ---------- Teams ---------- */
@@ -243,7 +243,7 @@ async function teamPace(){
 async function team(id){
   const t=tm(id);document.documentElement.style.setProperty("--team",t.colour);
   const drv=S.drivers.filter(d=>d.team_id===id);
-  const [pace,PEO,NEWS]=await Promise.all([teamPace(),api("people?select=*&order=sort").catch(()=>[]),teamNews(id)]);
+  const [pace,PEO]=await Promise.all([teamPace(),api("people?select=*&order=sort").catch(()=>[])]);
   const ups=S.upgrades.filter(u=>u.team_id===id);
   const els=S.elements.map(e=>{const x=S.tech.find(r=>r.team_id===id&&r.element===e.id);return x?`<tr><td><a href="#tech-${id}.${e.id}">${esc(e.name)}</a></td><td>${esc(x.detail||x.short)}</td></tr>`:""}).join("");
   app.innerHTML=page(`<div class="crumb"><a href="#teams">Teams</a></div><span class="tag">${esc(t.engine)} engine</span><h1>${esc(t.name)}</h1><p>${esc(t.summary)}</p>
@@ -252,7 +252,6 @@ async function team(id){
   <div class="card"><h3>Drivers</h3>${drv.length?drv.map(d=>`<a class="tile" style="--c:${t.colour};margin-bottom:8px" href="#driver-${d.driver_number}"><b>${esc(d.full_name)}</b><span>#${d.driver_number}${d.points!=null?` · ${d.points} pts`:""}</span></a>`).join(""):noTiming}
   <h3 style="margin-top:18px">Upgrades</h3>${ups.length?`<p class="small">${new Set(ups.filter(u=>u.kind==="evolution").map(u=>u.meeting_key)).size} rounds with design changes, ${new Set(ups.filter(u=>u.kind==="track").map(u=>u.meeting_key)).size} with track-specific parts. <a href="#evolution-${id}.fw">See how the car evolved, part by part →</a></p>`:`<p class="small mute">No upgrade records loaded yet.</p>`}</div></div>
   <div class="card" style="margin-top:24px"><h3>Team people by function <a class="small" href="#people-${id}">full page →</a></h3>${peopleBlock(PEO,id)}</div>
-  <div class="card" style="margin-top:24px"><h3>Latest headlines</h3>${NEWS}</div>
   <div class="card" style="margin-top:24px"><h3>Car design, part by part</h3><div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>${esc(t.name)}'s solution</th></tr></thead><tbody>${els||`<tr><td colspan="2" class="mute">No team-specific design detail in the coverage reviewed.</td></tr>`}</tbody></table></div></div>`);
 }
 // Average race-pace gap by track type, for this team against the other top teams.
@@ -665,12 +664,11 @@ function ferrari(){
   <p class="small mute" style="margin-top:16px">This plan is analysis based on published reporting, not Ferrari's own programme.</p>`);
 }
 
-/* ---------- Site sections (Cars / Tracks / News) ---------- */
+/* ---------- Site sections (Cars / Tracks) ---------- */
 const SEC={cars:[["#cars","Overview"],["/car","3D garage"],["#teams","Teams"],["#people","Team people"],["#drivers","Drivers"],["#tech","Parts"],["#engines","Engines"],["#evolution","Design evolution"],["#upgrades","Upgrades"],["#ferrari","Ferrari 2027"]],
-  tracks:[["#tracks","Circuits"],["#overtakes","Overtakes"],["#races","Races"],["#calendar","2027 calendar"]],
-  news:[["#news","Headlines"]]};
+  tracks:[["#tracks","Circuits"],["#overtakes","Overtakes"],["#races","Races"],["#calendar","2027 calendar"]]};
 const SUBOF={team:"teams",driver:"drivers",track:"tracks",race:"races"};
-const secOf=k=>({cars:"cars",teams:"cars",team:"cars",people:"cars",drivers:"cars",driver:"cars",tech:"cars",engines:"cars",evolution:"cars",upgrades:"cars",ferrari:"cars",tracks:"tracks",track:"tracks",overtakes:"tracks",races:"tracks",race:"tracks",calendar:"tracks",news:"news"})[k]||"home";
+const secOf=k=>({cars:"cars",teams:"cars",team:"cars",people:"cars",drivers:"cars",driver:"cars",tech:"cars",engines:"cars",evolution:"cars",upgrades:"cars",ferrari:"cars",tracks:"tracks",track:"tracks",overtakes:"tracks",races:"tracks",race:"tracks",calendar:"tracks"})[k]||"home";
 function setNav(k){
   const s=secOf(k),sub=SUBOF[k]||k;
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.s===s));
@@ -683,25 +681,6 @@ const ago=d=>{if(!d)return "";const h=(Date.now()-new Date(d))/36e5;return h<1?`
 function cars(){
   app.innerHTML=page(`<h1>Cars</h1><p class="mute">Every 2026 car: the 3D garage, team pages and the people behind them, each part of the car compared across teams, the five engines, and how designs changed race by race.</p>`,"hero")+page(grid())+
   page(`<div class="grid3">${[["/car","3D garage","Rotate each car in 3D"],["#teams","Teams","Season arc, car design, pace"],["#people","Team people","Who runs each team, by function"],["#drivers","Drivers","Results and team-mate battles"],["#tech","Parts","Every team's aero parts compared"],["#engines","Engines","Five manufacturers, part by part"],["#evolution","Design evolution","Wings, sidepods, floors by round"],["#upgrades","Upgrades","All 471 FIA upgrade declarations"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div>`);
-}
-
-/* ---------- News ---------- */
-async function news(arg){
-  const [tf,sf]=(arg||"").split(".");
-  const q=`news?select=*&order=published_at.desc.nullslast&limit=400${tf?`&teams=cs.{${tf}}`:""}`;
-  const rows=await api(q);
-  const sources=[...new Set(rows.map(r=>r.source))].sort();
-  const list=rows.filter(r=>!sf||r.source===decodeURIComponent(sf));
-  const href=(t=tf,s=sf)=>`#news-${t||""}.${s||""}`;
-  const L={it:"IT",de:"DE"};
-  app.innerHTML=page(`<h1>News</h1><p class="mute">Headlines from F1 outlets in English, Italian and German, refreshed every 30 minutes. Each headline links to the original article; tags show which teams it mentions.</p>`,"hero")+
-  page(`<div class="chips"><a class="chip" aria-pressed="${!tf}" href="${href("",sf)}">All teams</a>${S.teams.map(t=>`<a class="chip" aria-pressed="${tf===t.id}" href="${href(tf===t.id?"":t.id,sf)}"><i style="background:${t.colour}"></i>${esc(t.name)}</a>`).join("")}</div>
-  <div class="chips"><a class="chip" aria-pressed="${!sf}" href="${href(tf,"")}">All sources</a>${sources.map(s=>`<a class="chip" aria-pressed="${sf&&decodeURIComponent(sf)===s}" href="${href(tf,encodeURIComponent(s))}">${esc(s)}</a>`).join("")}</div>
-  ${list.length?`<ul class="news">${list.map(n=>`<li><div class="nmeta"><b>${esc(n.source)}</b>${L[n.lang]?` <span class="lang">${L[n.lang]}</span>`:""} · ${n.published_at?ago(n.published_at):"undated"}</div><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="ntags">${(n.teams||[]).map(id=>{const t=tm(id);return `<a href="#team-${id}"><i class="dot" style="background:${t.colour}"></i>${esc(t.name)}</a>`}).join("")}</div></li>`).join("")}</ul>`:`<div class="empty">No headlines match these filters yet.</div>`}`);
-}
-async function teamNews(id){
-  const rows=await api(`news?select=url,source,title,published_at&teams=cs.{${id}}&order=published_at.desc.nullslast&limit=8`).catch(()=>[]);
-  return rows.length?`<ul class="news compact">${rows.map(n=>`<li><div class="nmeta"><b>${esc(n.source)}</b> · ${ago(n.published_at)}</div><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></li>`).join("")}</ul><p class="small"><a href="#news-${id}.">All ${esc(tm(id).name)} headlines →</a></p>`:`<p class="small mute">No recent headlines.</p>`;
 }
 
 /* ---------- Team people by function ---------- */
