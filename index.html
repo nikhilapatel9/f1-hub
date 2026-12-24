@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .ccl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.ccl a{font-weight:600}.ccl span{margin-left:auto}
 </style>
 <style>
-.bigcar{background:var(--card);border-radius:14px;padding:12px;margin:16px 0 4px;color:var(--ink)}
+.carv.big{background:none}.bigcar{background:var(--card);border-radius:14px;padding:12px;margin:16px 0 4px;color:var(--ink)}
 .carv .lab line{stroke:var(--mute);stroke-width:1}.carv .lab circle{fill:var(--c)}.carv .lab text{font-size:13px;font-weight:700;fill:var(--ink)}
 .gridcars{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))!important}
 </style>
@@ -389,7 +389,7 @@ function carSvg(t,big){
    ${box}<rect x="380" y="140" width="18" height="7" rx="3" fill="${k}"/><line x1="389" y1="147" x2="396" y2="${iT}" stroke="${k}" stroke-width="2"/>
    <path d="M690 162 L716 168 L716 184 L690 186 Z" fill="${k}"/><rect x="690" y="150" width="20" height="7" rx="3" fill="#3a3e42"/></a>
   ${hot("sp","Sidepods & bodywork",`<path d="${pod}" fill="${a}"/><path d="${pod}" fill="url(#${g}a)"/><path d="${inlet}" fill="${k}"/>${u>0?`<path d="M422 ${iB+2} C434 ${iB+u} 452 199 478 199 L422 199 Z" fill="#000" opacity=".35"/>`:""}${[0,1,2,3].map(i=>`<rect x="${500+i*16}" y="${iT+8+i*5+drop*6}" width="10" height="4" rx="1.5" fill="${k}" opacity=".7"/>`).join("")}`)}
-  ${hot("rw","Rear wing",`<path d="M686 58 L762 54 L766 150 L690 152 Z" fill="${k}"/><path d="M692 64 L758 60 L756 74 L694 78 Z" fill="${b}"/><path d="M694 84 L756 80 L754 92 L696 96 Z" fill="${a}"/><path d="M694 84 L756 80 L754 92 L696 96 Z" fill="url(#${g}a)"/><path d="M712 96 Q706 130 700 162" stroke="${k}" stroke-width="5" fill="none"/><path d="M706 164 L752 160 L752 170 L708 174 Z" fill="${k}"/>`)}
+  ${hot("rw","Rear wing",`<path d="M696 58 L758 54 L762 146 L700 148 Z" fill="#2b2f33" stroke="${k}" stroke-width="3"/><path d="M696 58 L758 54 L758 60 L697 64 Z" fill="${b}"/><path d="M692 64 L758 60 L756 74 L694 78 Z" fill="${b}"/><path d="M694 84 L756 80 L754 92 L696 96 Z" fill="${a}"/><path d="M694 84 L756 80 L754 92 L696 96 Z" fill="url(#${g}a)"/><path d="M712 96 Q706 130 700 162" stroke="${k}" stroke-width="5" fill="none"/><path d="M706 164 L752 160 L752 170 L708 174 Z" fill="${k}"/>`)}
   ${hot("fw","Front wing",`<path d="M28 150 L44 148 L46 204 L30 206 Z" fill="${b}"/><path d="M44 196 L150 190 L152 198 L46 204 Z" fill="${k}"/><path d="M48 186 L134 178 L136 185 L50 192 Z" fill="${a}"/><path d="M52 176 L118 166 L120 172 L54 182 Z" fill="${k}"/><path d="M52 176 L118 166 L120 172 L54 182 Z" fill="${b}" opacity=".35"/>`)}
   <path d="M150 168 Q172 158 196 164 L198 172 L152 176 Z" fill="${k}"/><path d="M572 168 Q600 158 628 166 L628 176 L574 178 Z" fill="${k}"/>
   ${wheel(178,190,42)}${wheel(600,188,46)}
