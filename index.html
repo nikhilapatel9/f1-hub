@@ -687,7 +687,7 @@ function cars(){
 const FUNCS=[["lead","Leadership"],["tech","Technical leadership"],["design","Design and engineering"],["aero","Aerodynamics"],["perf","Performance and simulation"],["race","Race engineering and operations"],["pu","Power unit"],["drv","Drivers"]];
 function peopleBlock(P,id){
   const t=tm(id);
-  const drv=S.drivers.filter(d=>d.team_id===id).map(d=>({func:"drv",name:d.full_name,role:`Race driver #${d.driver_number}`,href:`#driver-${d.driver_number}`}));
+  const drv=S.drivers.filter(d=>d.team_id===id).map(d=>({func:"drv",name:d.full_name,role:d.races?`#${d.driver_number} · ${d.races} races, ${d.points??0} pts`:`#${d.driver_number} · practice / reserve`,href:`#driver-${d.driver_number}`}));
   const all=P.filter(p=>p.team_id===id).concat(drv);
   return `<div class="pfun">${FUNCS.map(([f,n])=>{const ps=all.filter(p=>p.func===f);return ps.length?`<div class="pcol"><h4>${n}</h4>${ps.map(p=>`<div class="person" style="--c:${t.colour}"><b>${p.href?`<a href="${p.href}">${esc(p.name)}</a>`:esc(p.name)}</b><span>${esc(p.role)}</span>${p.source?`<a class="src" href="${esc(p.source)}" target="_blank" rel="noopener">source</a>`:""}</div>`).join("")}</div>`:""}).join("")}</div>`;
 }
