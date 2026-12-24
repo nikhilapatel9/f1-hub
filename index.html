@@ -150,6 +150,9 @@ svg.dia text{font:600 12px "Titillium Web",sans-serif;fill:var(--mute);pointer-e
 .note{background:color-mix(in srgb,#f2c200 18%,transparent);border-radius:10px;padding:10px 14px}
 .ozone circle{fill:rgba(226,38,28,.55);stroke:#fff;stroke-width:1.5;cursor:pointer}.ozone.on circle{fill:var(--red)}.ozone text{font:700 13px "Titillium Web",sans-serif;fill:#fff;pointer-events:none}.ozone text.cl{fill:#a3a8ad;font-size:12px}
 .opass{stroke:#0f1113;stroke-width:1.2}.oinc path{fill:#f2c200;stroke:#0f1113}.tri{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #f2c200}
+.ytcard{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;text-decoration:none;color:#fff}.ytcard img{width:100%;height:100%;object-fit:cover;opacity:.75;display:block}
+.ytcard .play{position:absolute;left:50%;top:42%;width:72px;height:50px;margin:-25px 0 0 -36px;border-radius:14px;background:#e2261c}.ytcard .play::after{content:"";position:absolute;left:29px;top:15px;border-left:18px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.ytcard .yttxt{position:absolute;inset:auto 0 0 0;padding:14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85))}.ytcard .yttxt b{display:block;font-size:19px}.ytcard .yttxt span{font-size:14px;color:#d6d8da}.ytcard:hover .play{background:#ff3b2f}
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .moments{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}.moments li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:14px}.moments .lap{font-weight:700;color:var(--mute)}
 svg.spd .axl{font:700 11px "Titillium Web",sans-serif;fill:#b08900}
@@ -739,7 +742,9 @@ async function overtakeData(){
   const [sum,mo,outl]=await Promise.all([api("overtake_summary?select=*&season=eq.2026"),apiAll("overtake_moments?select=id,session_key,session_name,meeting_key,x,y,overtaking,overtaken,lap&season=eq.2026&order=id"),api("circuit_outline?select=*")]);
   return OVK.all={sum,mo,om:new Map(outl.map(o=>[o.circuit_key,o]))};
 }
-const ytEmbed=u=>{if(!u)return "";const m=u.match(/[?&]v=([\w-]{11})/),t=u.match(/[?&]t=(\d+)/);return m?`https://www.youtube-nocookie.com/embed/${m[1]}?start=${t?t[1]:0}&rel=0`:""};
+// F1 doesn't allow its highlights to play inside other sites, so link out at the right timestamp.
+const ytCard=(u,name,sprint)=>{if(!u)return `<div class="empty">No highlights video linked for this race.</div>`;const m=u.match(/[?&]v=([\w-]{11})/),t=+(u.match(/[?&]t=(\d+)/)||[0,0])[1];const ts=t?`${Math.floor(t/3600)?Math.floor(t/3600)+":":""}${String(Math.floor(t%3600/60)).padStart(Math.floor(t/3600)?2:1,"0")}:${String(t%60).padStart(2,"0")}`:"";
+  return `<a class="ytcard" href="${esc(u)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${m?m[1]:""}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="yttxt"><b>Watch the ${esc(name)} highlights</b><span>Official F1 video on YouTube${ts?`, opens at ${ts} where this race starts`:""}</span></span></a><p class="small mute">Use the passes list and lap chart to find a moment, then scrub the video to that lap. ${sprint?"The video covers the Grand Prix, not the sprint.":""}</p>`};
 async function overtakes(arg){
   if(arg)return overtakeTrack(arg);
   const {sum,mo,om}=await overtakeData();
@@ -755,7 +760,7 @@ async function overtakes(arg){
   const top=Object.entries(who).sort((a,b)=>b[1]-a[1]).slice(0,8),tmx=Math.max(1,...top.map(x=>x[1]));
   app.innerHTML=page(`<h1>Overtakes, track by track</h1><p class="mute">Every on-track pass of 2026 placed where it happened. Select a track to see its passes corner by corner, with who passed whom, the race's key moments and its highlights video.</p>
   <div class="kpis"><div><b>${passes.length}</b><span>On-track passes in races</span></div><div><b>${mo.length-passes.length}</b><span>In sprints</span></div><div><b>${races.length}</b><span>Races mapped</span></div>${ranked[0]?`<div><b>${esc(rname(ranked[0].m).replace(" GP",""))}</b><span>Most passes (${ranked[0].n})</span></div>`:""}</div>`,"hero")+
-  page(`${checking||pend.length?`<p class="note">Still loading: ${checking?`${checking} position changes being checked`:""}${checking&&pend.length?"; ":""}${pend.length?`${pend.length} more races queued`:""}. Counts grow as they arrive, a few hundred passes a minute.</p>`:""}
+  page(`${checking||pend.length?`<p class="note">Still loading: ${checking?`${checking} position changes being checked`:""}${checking&&pend.length?"; ":""}${pend.length?`${pend.length} more races queued`:""}. Counts grow as they arrive, about 70 position changes a minute.</p>`:""}
   <div class="grid2"><div class="card"><h3>On-track passes per race</h3><div class="bars">${ranked.map(r=>`<div class="bar"><a href="#overtakes-${r.m.meeting_key}">${esc(rname(r.m).replace(" GP",""))}</a><div class="t"><span style="width:${r.n/mx*100}%;background:var(--red)"></span></div><span class="v">${r.n}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Most passes made</h3><div class="bars">${top.map(([n,v])=>{const d=S.drivers.find(x=>x.driver_number==n);const t=tm(d?.team_id);return `<div class="bar"><a href="#driver-${n}">${esc(d?.full_name||"#"+n)}</a><div class="t"><span style="width:${v/tmx*100}%;background:${t.colour}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
   <p class="small mute" style="margin-top:14px">A pass counts when two cars swap positions while within 40 m of each other. Position changes from pit stops, retirements and penalties are left out.</p></div></div>`)+
@@ -774,7 +779,7 @@ async function overtakeTrack(arg){
   const qs=S.sessions.find(s=>s.meeting_key===mk&&s.name==="Qualifying");
   const ref=D.tr.find(t=>t.session_key===qs?.session_key)||D.tr[0];
   const href=(s=sname,c="")=>`#overtakes-${mk}.${s}.${c}`;
-  const vid=ytEmbed(hl[0]?.highlights_url);
+  const vid=ytCard(hl[0]?.highlights_url,rname(m).replace(" GP"," Grand Prix"),sname==="Sprint");
   const head=page(`<div class="crumb"><a href="#overtakes">Overtakes</a> · <a href="#track-${m.circuit_key}">Circuit page</a> · <a href="#race-${mk}">Race results</a></div><h1>${esc(rname(m).replace(" GP"," Grand Prix"))}: ${mo.length} on-track passes${sname==="Sprint"?" in the sprint":""}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${dmy(m.date_start)}</p>
   ${sessions.length>1?`<div class="chips">${sessions.map(s=>`<a class="chip" aria-pressed="${s.name===sname}" href="${href(s.name)}">${s.name}</a>`).join("")}</div>`:""}`,"hero");
   if(!ref){app.innerHTML=head+page(`<div class="empty">This circuit's layout hasn't loaded yet, so passes can't be placed on corners. It fills in automatically.</div>`);return}
@@ -811,7 +816,7 @@ async function overtakeTrack(arg){
   app.innerHTML=head+page(`<div class="grid2 otop"><div><div class="tmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Track map with passes">${body}</svg></div>
   <div class="legend small"><span><i class="sw" style="background:var(--red);border-radius:50%"></i>Circle size: passes at that corner</span><span>Dots: each pass, in the passing team's colour</span>${inc.length?`<span><i class="tri"></i>Incident</span>`:""}</div>
   <p class="small mute">Corners are numbered C1, C2… in lap order from the slowest points of the ${ref.season} pole lap, so they can differ from official turn numbers where a bend is taken flat. ${corner!=null?`<a href="${href(sname)}">Show the whole lap</a>`:"Select a corner for its passes."}</p></div>
-  <div>${vid?`<div class="vid"><iframe src="${vid}" title="${esc(m.name)} highlights" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="small mute">Official F1 race highlights, starting at this race. ${sname==="Sprint"?"The video covers the Grand Prix, not the sprint.":""}</p>`:`<div class="empty">No highlights video linked for this race.</div>`}
+  <div>${vid}
   <h3 style="margin-top:16px">Busiest corners</h3><div class="bars">${ranked.slice(0,8).map(c=>`<div class="bar"><a href="${href(sname,c.k)}">C${c.k+1} · ${P[c.i][2]} km/h</a><div class="t"><span style="width:${c.n/cmx*100}%;background:var(--red)"></span></div><span class="v">${c.n}</span></div>`).join("")||`<p class="small mute">No passes placed yet.</p>`}</div></div></div>`)+
   page(`<div class="chips"><a class="chip" aria-pressed="${corner==null}" href="${href(sname)}">All corners</a>${corners.map((i,k)=>`<a class="chip" aria-pressed="${corner===k}" href="${href(sname,corner===k?"":k)}">C${k+1} <span class="small mute">${cnt[k]}</span></a>`).join("")}</div>
   <h3>Passes by lap${corner!=null?`, C${corner+1} highlighted`:""}</h3>${lapChart}
