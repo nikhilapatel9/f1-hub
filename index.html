@@ -116,6 +116,8 @@ body.game .chip:hover{border-color:#e2261c;box-shadow:0 0 14px rgba(226,38,28,.4
 body.game .bar .t{background:#1b2028}
 body.game footer.band{background:#050608!important;border-top:1px solid #161a20}
 .lp-hero{min-height:min(88vh,820px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(120% 90% at 80% 40%,#2a0b09 0%,#0b0c10 45%,#050607 100%)}
+.lp-hero>.wrap{width:100%}
+@media(min-width:1000px){.lp-board{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .lp-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);align-items:center}
 @media(max-width:860px){.lp-grid{grid-template-columns:minmax(0,1fr)}}
 .lp-hero h1{text-shadow:0 0 28px rgba(226,38,28,.35),0 2px 0 #000}
