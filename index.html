@@ -529,7 +529,7 @@ const CAR=`<svg class="dia" viewBox="0 0 400 860" role="img" aria-label="Top vie
 <text x="200" y="44" text-anchor="middle">Front wing</text><text x="200" y="848" text-anchor="middle">Rear wing</text></svg>`;
 // Which FIA upgrade declarations belong to each part on the car diagram.
 const PART_UPS={fw:u=>u.area==="fw",sus:u=>/suspension/.test(u.part||""),def:u=>u.area==="fl"&&u.part==="front",sp:u=>u.area==="sp",
-  fl:u=>(u.area==="fl"&&(u.part==="body"||u.part==="edge"))||u.part==="rear corner",dif:u=>u.area==="fl"&&u.part==="dif",
+  fl:u=>(u.area==="fl"&&(u.part==="body"||u.part==="edge"))||u.part==="rear corner",dif:u=>u.area==="fl"&&(u.part==="dif"||/diffuser/i.test((u.component||"")+" "+(u.description||""))),
   ex:u=>/exhaust/.test(u.part||""),rw:u=>u.area==="rw",lay:()=>false};
 const KIND_LBL={evolution:"Design change",track:"Track-specific",reliability:"Reliability fix"};
 function partTimeline(tid,el){
