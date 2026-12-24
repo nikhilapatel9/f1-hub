@@ -1,0 +1,494 @@
+@1279 https://www.fia.com/system/files/decision-document/2026_australian_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Floor|Flow Conditioning|New floor edge geometry for better rear tyre flow control
+McLaren|Rear Suspension|Flow Conditioning|New fairing around rear suspension mounts to aid diffuser flow
+McLaren|Rear Wing|Local Load|New rear wing with revised mainplane and flap elements
+Mercedes|Bodywork|Local Load|Higher-inlet, more downwashed bodywork feeding energy to the rear floor
+Mercedes|Front Wing|Local Load|More camber and strake removed to raise front wing load
+Mercedes|Rear Wing|Local Load|More camber to raise rear wing load
+Red Bull|Front Wing|Local Load|New 2026 wing with flaps that adjust for Straight Mode
+Red Bull|Nose|Local Load|Reshaped nose housing all front wing adjusters
+Red Bull|Rear Wing|Local Load|New 2026 wing with a Straight Mode flap assembly
+Ferrari|Front Wing|Flow Conditioning|Narrower, longer-chord wing with a centreline Straight Mode actuator
+Ferrari|Floor Body / Diffuser|Flow Conditioning|Flatter, simpler underbody with fewer complex floor edges
+Ferrari|Rear Wing|Local Load|Three-element active rear wing no longer relying on a beam wing
+Racing Bulls|Floor Body|Flow Conditioning|Updated keel, leading-edge devices and rear floor
+Racing Bulls|Coke/Engine Cover|Flow Conditioning|Reshaped engine cover top deck for rear airflow
+Racing Bulls|Cooling Louvres|Circuit specific - Cooling Range|Extra louvre configurations to tune cooling per circuit
+Racing Bulls|Rear Corner|Local Load|Updated winglets around the suspension for rear corner load
+Aston Martin|Front Wing|Local Load|Narrow three-element wing mounted from the second element
+Aston Martin|Front Wing Endplate|Flow Conditioning|Diveplane and channelled footplate to manage tip vortex
+Aston Martin|Nose|Local Load|Higher nose, separate from the front wing
+Aston Martin|Sidepod Inlet|Flow Conditioning|High, upward-facing inlet creating an undercut
+Aston Martin|Coke/Engine Cover|Local Load|Undercut carried to the rear with sloping top deck and central exits
+Aston Martin|Diffuser|Local Load|Diffuser with regulation winglet and single fence
+Aston Martin|Rear Wing|Local Load|Three-element wing with pylons on the first element
+Haas|Front Wing|Local Load|Three-element wing with a centreline actuator for both flaps
+Haas|Front Wing Endplate|Flow Conditioning|High diveplane and channelled footplate for tyre-wake control
+Haas|Floor Body|Local Load|Flat underbody with a vertical vane and horizontal aerofoils
+Haas|Floor Edge|Flow Conditioning|Multi-slot edge with an upper fence
+Haas|Diffuser|Local Load|Single fence per side with integrated outboard devices
+Haas|Rear Wing|Local Load|Low-camber mainplane with an aggressive flap cluster
+Haas|Beam Wing|Local Load|Simplified lower wing aligned with the flow
+Alpine|Front Wing|Local Load|Fully redesigned wing balancing corner load and straight drag
+Alpine|Coke/Engine Cover|Flow Conditioning|New bodywork for the 2026 power unit and cooling
+Alpine|Rear Wing|Local Load|Fully redesigned rear wing
+Audi|Front Wing|Flow Conditioning|Separate Straight Mode actuators for each side of the flap
+Audi|Sidepod Inlet|Flow Conditioning|Distinctive inlet shape linked to floor and rear bodywork
+Audi|Sidepod Body|Flow Conditioning|Heavily downwash-biased sidepods
+Cadillac|Front Wing|Local Load|Revised flap with new spanwise load distribution
+Cadillac|Front Wing Endplate|Local Load|Revised endplate with inboard detail
+Cadillac|Rear Wing|Local Load|Revised flap loading for yaw behaviour and drag reduction
+@1280 https://www.fia.com/system/files/decision-document/2026_chinese_grand_prix_-_car_presentation_submissions.pdf
+Ferrari|Halo|Local Load|Small winglet added to the halo pillar
+Racing Bulls|Rear Corner|Flow Conditioning|Revised brake duct winglet profile
+Haas|Rear Impact Structure|Local Load|Small upwash winglet on top of the crash structure
+Audi|Front Wing|Local Load|Updated flap and endplate
+Audi|Nose|Local Load|Redesigned nose extracting load along its slope
+Cadillac|Diffuser|Local Load|Winglet cascade trailing edge changes
+Cadillac|Mirror Stay|Structural|Leading edge revised for structural update
+@1281 https://www.fia.com/system/files/decision-document/2026_japanese_grand_prix_-_car_presentation_submissions.pdf
+Red Bull|Sidepod Inlet|Flow Conditioning|New inlet geometry ingesting higher-pressure air
+Red Bull|Coke/Engine Cover|Flow Conditioning|Bodywork reshaped around the new inlet
+Red Bull|Floor|Flow Conditioning|Upper floor surface matched to the new sidepods
+Red Bull|Rear Corner|Circuit specific - Cooling Range|Brake inlet and exit sized for Suzuka
+Ferrari|Front Corner|Local Load|Smaller brake duct exit, trading cooling for aero
+Ferrari|Floor Body|Local Load|Front floor stay fairing reprofiled
+Williams|Front Suspension|Structural|Revised suspension cladding
+Aston Martin|Front Wing|Local Load|Shorter third element and reduced strake
+Aston Martin|Front Wing Endplate|Local Load|Raised outboard footplate edge
+Aston Martin|Floor Body|Local Load|Revised floor leading edge devices
+Haas|Front Wing|Flow Conditioning|Simpler actuation linkage with less blockage
+Alpine|Front Corner|Flow Conditioning|Redesigned front deflector
+Alpine|Rear Wing|Local Load|Local changes including the Straight Mode pod fairing
+Alpine|Rear Wing Endplate|Local Load|Lower endplate redesigned
+Cadillac|Diffuser Fence|Local Load|Lower-profile fence for ride height behaviour
+Cadillac|Diffuser|Local Load|Revised central trailing edge
+@1284 https://www.fia.com/system/files/decision-document/2026_miami_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Corner|Flow Conditioning|Revised front corner furniture
+McLaren|Coke/Engine Cover|Flow Conditioning|Added furniture around central bodywork
+McLaren|Sidepod Inlet|Flow Conditioning|Revised inlet and mirror for the new floor
+McLaren|Cooling Louvres|Circuit specific - Cooling Range|Optional louvre for Miami heat
+McLaren|Floor Body|Local Load|New floor and board geometry
+McLaren|Rear Corner|Flow Conditioning|Rear corner furniture suited to the new floor
+McLaren|Rear Wing|Local Load|New rear wing elements and endplate
+Mercedes|Exhaust Tailpipe|Drag reduction|Tailpipe rotated down with a slotted bracket
+Mercedes|Front Corner|Flow Conditioning|Longer front drum lip
+Red Bull|Front Wing|Local Load|Revised elements and endplate
+Red Bull|Front Corner|Reliability|Revised front wheel bodywork for duct efficiency
+Red Bull|Sidepod Inlet|Flow Conditioning|Revised inlet and mirror support
+Red Bull|Coke/Engine Cover|Flow Conditioning|New top body with revised cooling exits
+Red Bull|Floor|Flow Conditioning|Revised bib surfaces
+Red Bull|Rear Corner|Local Load|Revised suspension shrouds and wheel bodywork
+Red Bull|Rear Wing|Local Load|Straight Mode attachments allowing more flap travel
+Ferrari|Front Wing Endplate|Local Load|Revised footplate channel and top forward vane
+Ferrari|Front Corner|Flow Conditioning|Revised deflector edges and rear lip
+Ferrari|Front Suspension|Flow Conditioning|Reprofiled suspension fairings
+Ferrari|Floor Body|Local Load|Revised keel, boards, stays and leading edge devices
+Ferrari|Floor Edge|Local Load|Trailing edge scoops extended inboard
+Ferrari|Diffuser|Local Load|Reprofiled central boat, expansion and trailing edge flap
+Ferrari|Rear Suspension|Local Load|Reprofiled trackrod fairing
+Ferrari|Beam Wing|Flow Conditioning|Updated inboard connection
+Ferrari|Tail|Local Load|Revised tail devices
+Ferrari|Rear Wing|Drag reduction|Reprofiled mainplane and flap, new central bracket flap
+Ferrari|Rear Wing Endplate|Flow Conditioning|Upwash volumes and upper endplate detail
+Williams|Floor|Performance - Local Load|Refined contours and edges for repeatable load
+Williams|Sidepod Inlet|Performance - Cooling and flow|Reshaped inlet lips and transitions
+Williams|Coke/Engine Cover|Performance - Flow Conditioning|New cover, coke and cooling exits
+Williams|Mirror|Flow Conditioning|Reshaped and repositioned mirrors
+Williams|Exhaust Tailpipe Bracket|Flow Conditioning|New profiled bracket behind the tailpipe
+Williams|Rear Impact Structure|Flow Conditioning|Revised crash structure fairings
+Williams|Beam Wing|Flow Conditioning|Updated rear brace fairings
+Racing Bulls|Rear Corner|Flow Conditioning|Revised brake duct winglets
+Racing Bulls|Rear Suspension|Flow Conditioning|Suspension leg profiles suited to the rear corner
+Racing Bulls|Floor Edge|Flow Conditioning|Revised rear floor edge slots
+Racing Bulls|Rear Wing|Local Load|New mainplane and flap profiles
+Racing Bulls|Rear Wing Endplate|Flow Conditioning|Endplate camber changed
+Racing Bulls|Front Wing Flap|Circuit specific - Balance Range|Shorter-chord flap option for low balance
+Haas|Diffuser|Local Load|Device added on the floor winglet
+Audi|Front Suspension|Flow Conditioning|New brake duct and suspension leg covers
+Audi|Floor Edge / Diffuser|Local Load|New floor edge and diffuser with winglet
+Alpine|Front Corner|Flow Conditioning|Revised front drum exit
+Alpine|Nose|Flow Conditioning|Reprofiled camera mount
+Alpine|Rear Suspension|Flow Conditioning|Refined suspension legs
+Alpine|Rear Impact Structure|Local Load|Added load element
+Alpine|Rear Wing|Local Load|New rear wing assembly
+Alpine|Rear Wing Endplate|Local Load|Reprofiled endplate for the new wing
+Cadillac|Front Wing Endplate|Flow Conditioning|Updated endplate body and footplate
+Cadillac|Front Wing Flap|Flow Conditioning|Revised flap profiles
+Cadillac|Mirror Stay|Flow Conditioning|Moved and reprofiled stay
+Cadillac|Floor Board|Local Load|Reprofiled forward board with winglets
+Cadillac|Floor Body|Local Load|Rear corner changes and new strake ahead of tyre
+Cadillac|Diffuser|Local Load|Reprofiled cascade winglet, fences and shoulder
+Cadillac|Rear Suspension|Flow Conditioning|Reprofiled fairings
+Cadillac|Rear Corner|Local Load|Updated deflector, stay, lip and vanes
+Cadillac|Exhaust Tailpipe Bracket|Local Load|Repositioned tailpipe bracket
+@1285 https://www.fia.com/system/files/decision-document/2026_canadian_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Wing|Flow Conditioning|New front wing design
+McLaren|Coke/Engine Cover|Flow Conditioning|Extra cooling exits
+McLaren|Cooling Louvres|Circuit specific - Cooling Range|Louvre options for ambient temperature
+McLaren|Halo|Flow Conditioning|New halo winglet
+McLaren|Rear Wing Endplate|Local Load|Reshaped endplate
+McLaren|Rear Suspension|Flow Conditioning|Small fairing change
+McLaren|Floor Edge|Flow Conditioning|Iterated floor edge devices
+Mercedes|Front Wing|Flow Conditioning|Lowered outboard elements running into the footplate, added strakes
+Mercedes|Front Wing Endplate|Flow Conditioning|Endplate and footplate adjusted with strakes
+Mercedes|Front Corner|Flow Conditioning|Less upper lip camber for steadier rear wing flow
+Mercedes|Front Corner|Circuit specific - Cooling Range|Larger brake duct for Montreal braking
+Mercedes|Floor Board|Local Load|Reprofiled board elements
+Mercedes|Floor Edge|Flow Conditioning|Revised floor corner slots
+Mercedes|Floor Body|Local Load|Reprofiled diffuser roof and sidewall
+Mercedes|Rear Corner|Local Load|Rear winglets resized and moved
+Red Bull|Front Wing Flap|Circuit specific - Balance Range|Revised flaps shift the balance range
+Red Bull|Front Corner|Reliability|Bigger brake duct exit
+Red Bull|Floor|Local Load|Trimmed bib edge and more cambered forward devices
+Red Bull|Coke/Engine Cover|Reliability|Radiator exit panel closed, Miami louvres shut
+Williams|Front Corner|Circuit specific - Cooling Range|New brake scoop and exit
+Williams|Front Suspension|Flow Conditioning|Revised cladding chord and incidence
+Williams|Exhaust Tailpipe|Local Load|Repositioned tailpipe
+Racing Bulls|Floor Body|Local Load|New main floor geometry
+Racing Bulls|Rear Corner|Flow Conditioning|Reprofiled rear corner devices
+Racing Bulls|Beam Wing|Local Load|Beam wing profile and incidence changes
+Racing Bulls|Exhaust Tailpipe Bracket|Flow Conditioning|Reprofiled bracket
+Haas|Sidepod Inlet|Flow Conditioning|More undercut and top downwash
+Haas|Coke/Engine Cover|Flow Conditioning|Undercut and downwash changes
+Haas|Floor Body|Local Load|New board, edge splits and more aggressive diffuser
+Haas|Rear Suspension|Flow Conditioning|Optimised fairings
+Haas|Rear Corner|Local Load|Revised drum face winglets
+Audi|Front Corner|Circuit specific - Cooling Range|New brake duct for heavy braking
+Audi|Diffuser|Local Load|Updated diffuser winglet
+Audi|Cooling Louvres|Performance - Cooling|New, more efficient louvres
+Audi|Rear Corner|Circuit specific - Cooling Range|New rear brake duct
+Alpine|Floor Body|Local Load|Completely new floor and board
+Alpine|Rear Wing|Local Load|Modified rear wing geometry
+Cadillac|Front Corner|Cooling|Revised lip, duct internals and exit
+Cadillac|Diffuser|Local Load|Diffuser winglet trim and hanger revised
+@1286 https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Coke/Engine Cover|Circuit specific - Cooling Range|Larger engine cover for cooling
+McLaren|Front Suspension|Reliability|More wheel clearance at high steer
+McLaren|Beam Wing|Flow Conditioning|Small beam wing revision
+McLaren|Rear Wing|Circuit specific - Drag Range|Winglet cascade replaces the Straight Mode actuator
+McLaren|Rear Corner|Flow Conditioning|Revised rear corner furniture
+McLaren|Diffuser|Reliability|Extra floor stay for diffuser stiffness
+Mercedes|Rear Wing|Local Load|Winglets in the Straight Mode fairing
+Red Bull|Front Corner|Reliability|Larger brake cooling exit for low speed
+Red Bull|Front Suspension|Reliability|Trimmed fairings for extra steering lock
+Red Bull|Coke/Engine Cover|Reliability|Opened cooling exits
+Red Bull|Rear Wing|Local Load|Central third element and fairing extensions
+Ferrari|Front Suspension|Circuit specific - Mechanical setup|Modified trackrod and fairings for Monaco lock
+Ferrari|Floor Body|Circuit specific - Drag Range|Extra gurney and diffuser winglet devices
+Ferrari|Diffuser|Circuit specific - Drag Range|Extra stay on the diffuser winglet
+Williams|Front Suspension|Circuit specific - Mechanical setup|New geometry for Monaco
+Williams|Exhaust Tailpipe|Local Load|Updated tailpipe installation
+Racing Bulls|Front Suspension|Circuit specific - Mechanical setup|Leg clearance for steer travel
+Racing Bulls|Rear Wing|Local Load|New flap and pod winglet
+Aston Martin|Front Suspension|Circuit specific - Mechanical setup|Trackrod moved for steering range
+Aston Martin|Cooling Louvres|Circuit specific - Cooling Range|Extra louvres
+Aston Martin|Exhaust Tailpipe Bracket|Local Load|Repositioned bracket
+Haas|Front Suspension|Circuit specific - Mechanical setup|Trackrod change for Monaco lock
+Haas|Rear Wing|Local Load|Revised Straight Mode fairing
+Haas|Rear Impact Structure|Local Load|Upwash device on top
+Audi|Front Wing|Circuit specific - Drag Range|Straight Mode actuators removed
+Audi|Mirror|Local Load|Updated mirror
+Audi|Coke/Engine Cover|Performance - Cooling Range|New roll hoop and cover with more cooling options
+Audi|Rear Wing|Circuit specific - Drag Range|Straight Mode actuator removed
+Alpine|Rear Wing|Local Load|Flap winglets added
+Cadillac|Rear Wing|Local Load|Updated profiles and endplate
+Cadillac|Exhaust Tailpipe|Local Load|Revised tailpipe and bracket
+@1287 https://www.fia.com/system/files/decision-document/2026_barcelona-catalunya_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Wing Endplate|Flow Conditioning|Revised endplate
+Mercedes|Rear Wing|Circuit specific - Drag Range|Centreline winglets for this circuit
+Red Bull|Front Wing|Local Load|Revised elements near the endplate
+Red Bull|Front Wing Flap|Circuit specific - Balance Range|More cambered flap option
+Ferrari|Front Wing|Local Load|New footplate, vanes, diveplane and nose integration
+Ferrari|Front Wing Endplate|Local Load|Part of the front wing package
+Ferrari|Nose|Local Load|Raised lower surface with integrated actuator links
+Ferrari|Floor Body|Local Load|Reworked edges, keel and diffuser
+Ferrari|Floor Board|Local Load|Part of the floor package
+Ferrari|Floor Edge|Local Load|Part of the floor package
+Ferrari|Diffuser|Local Load|Part of the floor package
+Ferrari|Sidepod/Coke|Flow Conditioning|Inflated sidepod shoulder and new coke line
+Williams|Rear Wing|Local Load|Revised fairing with winglets, extended third element
+Racing Bulls|Front Wing Flap|Circuit specific - Balance Range|Gurney options for balance
+Racing Bulls|Diffuser|Flow Conditioning|Updated diffuser and crash structure integration
+Haas|Rear Impact Structure|Local Load|Simpler geometry plus a circuit tuning option
+Cadillac|Cooling Louvres|Performance - Cooling Range|Upper sidepod louvres
+Cadillac|Rear Wing|Drag reduction|Low-drag actuator fairing reinstated
+@1288 https://www.fia.com/system/files/decision-document/2026_austrian_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Rear Corner|Flow Conditioning|Revised brake duct inlet
+McLaren|Rear Wing|Drag reduction|Flap opens further in Straight Mode
+Mercedes|Front Suspension|Flow Conditioning|Leg fairing angle adjusted
+Mercedes|Coke/Engine Cover|Cooling Range|Narrower rear exit, cooling moved to louvres
+Red Bull|Sidepod Inlet|Reliability|Reprofiled, repositioned radiator inlet
+Red Bull|Coke/Engine Cover|Reliability|Panels revised for the new inlet
+Red Bull|Floor|Local Load|Forward floor and sidepod junction
+Red Bull|Floor Board|Flow Conditioning|Louvre and support profiles
+Red Bull|Rear Suspension|Local Load|Reprofiled fairings
+Red Bull|Rear Corner|Local Load|Revised fairings and winglets
+Red Bull|Rear Wing|Local Load|Pylon profiles at the mainplane
+Red Bull|Exhaust Tailpipe|Local Load|Repositioned tailpipe
+Ferrari|Front Wing Endplate|Local Load|New diveplane and footplate vane
+Ferrari|Tail|Local Load|Central tail element removed, practice test
+Ferrari|Floor Board|Correlation|Board simplified to one element for data gathering
+Ferrari|Mirror Stay|Local Load|Shorter mirror stay and new sidepod link
+Racing Bulls|Exhaust Tailpipe|Flow Conditioning|Lowered tailpipe with new bracket
+Racing Bulls|Diffuser|Flow Conditioning|Revised trailing edge devices
+Haas|Front Corner|Flow Conditioning|Revised brake duct
+Haas|Cooling Louvres|Circuit specific - Cooling Range|Two extra upper sidepod apertures
+Audi|Front Wing Endplate|Local Load|Updated endplate
+Audi|Front Corner|Flow Conditioning|Lower deflector stays rearranged
+Audi|Floor|Local Load|New rear floor
+Audi|Rear Corner|Flow Conditioning|Adapted rear deflectors
+Audi|Rear Suspension|Local Load|Updated geometry
+Audi|Beam Wing|Local Load|Redesigned beam wing
+Audi|Rear Wing|Local Load|New rear wing
+Alpine|Front Wing|Local Load|New in-season front wing
+Alpine|Front Wing Endplate|Local Load|Redesigned endplate
+Alpine|Nose|Local Load|Nose updated for the new wing
+Alpine|Front Corner|Flow Conditioning|Front corner matched to the new wing
+Alpine|Diffuser|Flow Conditioning|Winglet added
+Cadillac|Sidepod Inlet|Performance - Cooling Range|Larger, reprofiled inlet
+Cadillac|Coke/Engine Cover|Performance - Cooling Range|Resurfaced cover and fin
+Cadillac|Sidepod/Coke|Flow Conditioning|New top deck, deeper undercut, new coke line
+Cadillac|Cooling Louvres|Performance - Cooling Range|Tunable louvres
+Cadillac|Mirror Stay|Flow Conditioning|Changed incidence
+Cadillac|Halo|Flow Conditioning|Reprofiled roll hoop leg fairings
+Cadillac|Floor Bib|Local Load|New bib and keel
+Cadillac|Floor Board|Local Load|New leading-edge devices
+Cadillac|Diffuser|Local Load|New diffuser surfaces
+Cadillac|Beam Wing|Local Load|Reprofiled beam wing
+@1289 https://www.fia.com/system/files/decision-document/2026_british_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Corner|Flow Conditioning|New front brake duct
+McLaren|Floor Board|Flow Conditioning|Revised board and furniture
+Red Bull|Rear Corner|Local Load|Winglet cascade element count changed
+Ferrari|Rear Corner|Local Load and Cooling|Larger cooling, new deflector, winglets
+Williams|Front Wing|Flow Conditioning|New profiles and endplates
+Racing Bulls|Floor Edge / Diffuser|Local Load|Updated floor corner and diffuser
+Racing Bulls|Rear Corner|Flow Conditioning|New forward deflector
+Haas|Rear Wing|Local Load|Revised profiles and flaps
+Haas|Rear Wing Endplate|Flow Conditioning|Endplate protrusions for upwash
+@1290 https://www.fia.com/system/files/decision-document/2026_belgian_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Rear Wing Endplate|Flow Conditioning|Endplate revision
+McLaren|Rear Wing|Circuit specific - Drag Range|Low-drag rear wing for Spa
+Mercedes|Rear Wing|Circuit specific - Drag Range|Less upper wing camber for Spa
+Mercedes|Rear Corner|Local Load|Rear drum winglets moved and resized
+Mercedes|Front Wing Endplate|Flow Conditioning|More endplate top edge camber
+Red Bull|Rear Wing|Local Load|Revised pylon profiles
+Williams|Rear Corner|Circuit specific - Drag Range|Lighter-load brake duct winglets
+Williams|Floor Body|Circuit specific - Drag Range|Rear floor trim for drag
+Williams|Floor Body|Flow Conditioning|More central diffuser volume
+Racing Bulls|Coke/Engine Cover|Flow Conditioning|Modified sidepod profile
+Racing Bulls|Halo|Flow Conditioning|Narrower roll hoop
+Racing Bulls|Front Corner|Flow Conditioning|Brake drum detail changes
+Racing Bulls|Rear Wing|Local Load|New upper rear wing
+Haas|Front Wing|Local Load|Revised wing and pylons
+Haas|Front Wing Endplate|Flow Conditioning|Revised endplate
+Haas|Front Corner|Circuit specific - Local Load|Small deflector change for the circuit
+Haas|Beam Wing|Circuit specific - Drag Range|Optional low-drag beam wing
+Audi|Rear Wing|Circuit specific - Drag Range|Circuit-specific upper wing
+Audi|Diffuser|Local Load|Sidewall winglet refinement
+Alpine|Halo|Flow Conditioning|Halo fairing with winglet
+Cadillac|Front Wing Endplate|Flow Conditioning|Revised footplate and vanes
+@1291 https://admin.fia.com/system/files/decision-document/2026_hungarian_grand_prix_-_car_presentation_submissions.pdf
+Mercedes|Rear Wing|Circuit specific - Drag Range|Centreline winglet for more load
+Mercedes|Coke/Engine Cover|Cooling Range|Wider rear exit
+Mercedes|Tail|Local Load|Tail winglet merged into the wing brace
+McLaren|Rear Wing Endplate|Flow Conditioning|Revised endplate
+McLaren|Floor Body|Local Load|New floor and board
+McLaren|Front Corner|Flow Conditioning|Revised front tyre furniture
+McLaren|Front Corner|Circuit specific - Cooling Range|Larger brake cooling exit
+McLaren|Rear Corner|Local Load|Revised winglets
+Red Bull|Rear Wing|Local Load|More pylon camber
+Red Bull|Diffuser|Local Load|More diffuser area by the crash structure
+Red Bull|Rear Wing|Local Load|New flap pairing
+Ferrari|Rear Wing|Local Load|New flaps, endplate top, pillars and winglet option
+Ferrari|Rear Wing Endplate|Local Load|Part of the rear wing package
+Williams|Rear Wing|Circuit specific - Drag Range|Higher-load flap option
+Williams|Floor Body|Circuit specific - Drag Range|Outboard floor winglet
+Racing Bulls|Halo|Flow Conditioning|Roll hoop winglets
+Racing Bulls|Rear Wing|Local Load|Updated pod and flap parts
+Racing Bulls|Cooling Louvres|Circuit specific - Cooling Range|Extra louvres
+Aston Martin|Front Wing|Local Load|New front view and planview
+Aston Martin|Front Wing Endplate|Local Load|New body, diveplane and foot
+Aston Martin|Nose|Local Load|Longer, thinner nose
+Aston Martin|Front Corner|Local Load|New lip, deflector and duct parts
+Aston Martin|Floor Body|Local Load|All floor surfaces changed
+Aston Martin|Floor Fences|Local Load|New leading edge vanes
+Aston Martin|Floor Edge|Local Load|New board and edge ahead of the tyre
+Aston Martin|Diffuser|Local Load|New diffuser, fences and winglet
+Aston Martin|Sidepod Inlet|Local Load|Inlet shape revised
+Aston Martin|Coke/Engine Cover|Local Load|Subtle bodywork changes
+Aston Martin|Cooling Louvres|Local Load|Similar panels
+Aston Martin|Rear Suspension|Local Load|Leg position and fairing changes
+Aston Martin|Rear Corner|Local Load|Inlet, exit and vane changes
+Aston Martin|Rear Wing|Local Load|Chord redistributed, flap winglets added
+Aston Martin|Beam Wing|Local Load|Brace twist changed
+Aston Martin|Rear Wing Endplate|Local Load|All endplate surfaces revised
+Haas|Rear Wing|Local Load|New fairing and bigger Gurney
+Audi|Rear Wing Endplate|Flow Conditioning|Revised endplate profile
+Cadillac|Front Corner|Brake Cooling|Larger brake duct inlet and exit
+@1292 https://www.fia.com/system/files/decision-document/2026_dutch_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Rear Wing|Local Load|New rear wing
+McLaren|Coke/Engine Cover|Local Load|New central bodywork and tailpipe
+McLaren|Rear Corner|Flow Conditioning|Revised rear brake duct
+Mercedes|Front Corner|Flow Conditioning|Detached drum lip
+Red Bull|Front Suspension|Reliability|Shorter wishbone leg chord
+Ferrari|Floor Body|Local Load|New board braces, front floor and edge curl
+Ferrari|Floor Board|Local Load|Part of the floor package
+Ferrari|Floor Edge|Local Load|Part of the floor package
+Ferrari|Diffuser|Local Load|Revised expansion and fences
+Ferrari|Beam Wing|Local Load|Twist revised for the new diffuser
+Aston Martin|Front Wing|Local Load|Final outboard element shortened
+Aston Martin|Front Wing Endplate|Local Load|Modified inboard foot
+Aston Martin|Front Wing Flap|Circuit specific - Balance Range|Optional flap for balance range
+Aston Martin|Floor Fences|Local Load|New diffuser fence
+Aston Martin|Diffuser|Local Load|Winglet lower edge
+Alpine|Floor Body|Local Load|Revised floor geometry
+Alpine|Floor Board|Flow Conditioning|Reprofiled board
+Alpine|Floor Edge|Local Load|Redesigned edges
+Alpine|Diffuser|Local Load|Reprofiled diffuser
+Alpine|Sidepod/Coke|Flow Conditioning|New bodywork for the new floor
+Alpine|Rear Corner|Local Load|Reprofiled drum face
+Alpine|Rear Impact Structure|Local Load|Updated crash structure
+Alpine|Rear Wing|Local Load|Refined flap profile
+@1293 https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Rear Wing|Drag reduction|Straight Mode flap moved, lighter beam wing
+McLaren|Floor Board|Flow Conditioning|Small floor furniture change
+Mercedes|Rear Wing|Circuit specific - Drag Range|Winglets removed for Monza
+Mercedes|Mirror Stay|Circuit specific - Drag Range|Trimmed mirror rear stays
+Red Bull|Rear Corner|Reliability|Stronger gaiter, winglet junctions removed
+Red Bull|Floor Body|Local Load|Bib edge test for Monza
+Red Bull|Exhaust Tailpipe|Reliability|Trimmed tailpipe bracket
+Red Bull|Front Wing Endplate|Flow Conditioning|Trimmed diveplane
+Ferrari|Floor Board|Circuit specific - Drag Range|Single-element low-drag board
+Ferrari|Mirror Stay|Circuit specific - Drag Range|Shorter mirror stay
+Ferrari|Rear Corner|Circuit specific - Drag Range|Brake duct winglets removed
+Ferrari|Tail|Circuit specific - Drag Range|Slotted central winglet, trimmed side winglets
+Williams|Halo|Circuit specific - Drag Range|Halo fence
+Williams|Front Wing Flap|Circuit specific - Balance Range|Shorter flap for Monza balance
+Williams|Floor Board|Circuit specific - Drag Range|Board trim
+Racing Bulls|Rear Wing|Circuit specific - Drag Range|New low-drag wing with more flap travel
+Racing Bulls|Exhaust Tailpipe|Flow Conditioning|Moved tailpipe and bracket
+Aston Martin|Front Suspension|Local Load|Revised fairing
+Aston Martin|Floor Edge|Local Load|Floor ahead of rear tyre
+Haas|Floor Body|Local Load|New front floor and diffuser
+Haas|Sidepod/Coke|Local Load|New sidepod, coke, narrower roll hoop and cover
+Haas|Rear Corner|Local Load|Fairings realigned for the new floor
+Alpine|Front Wing Endplate|Local Load|New footplate vane
+Alpine|Rear Wing|Circuit specific - Drag Range|Pod fairing removed for Monza
+Cadillac|Floor Board|Flow Conditioning|Higher board stay attachment
+Cadillac|Diffuser|Local Load|Small diffuser sidewall vane
+@1294 https://www.fia.com/system/files/decision-document/2026_spanish_grand_prix_-_car_presentation_submissions.pdf
+Mercedes|Rear Wing|Circuit specific - Drag Range|Shorter central winglet for Madrid
+Mercedes|Exhaust Tailpipe|Circuit specific - Drag Range|Winglet behind the exhaust
+Mercedes|Front Corner|Flow Conditioning|Reprofiled drum lip
+McLaren|Rear Wing|Flow Conditioning|Extra rear wing furniture
+Red Bull|Rear Corner|Reliability|New gaiter with winglets
+Red Bull|Floor Bib|Reliability|Floor-to-chassis change
+Ferrari|Rear Suspension|Local Load|Reprofiled top wishbone fairing
+Alpine|Floor Board|Local Load|Forward board element added
+Cadillac|Rear Wing Flap|Local Load|Central trailing edge winglet
+Cadillac|Diffuser|Local Load|Outboard sidewall vane
+@1295 https://www.fia.com/system/files/decision-document/2026_azerbaijan_grand_prix_-_car_presentation_submissions.pdf
+Red Bull|Floor Body / Diffuser|Local Load|Revised floor and diffuser
+Red Bull|Sidepod/Coke|Local Load|New sidepod-to-floor split line
+Red Bull|Cooling Louvres|Reliability|Louvres blended to the new sidepod
+Red Bull|Mirror|Flow Conditioning|Revised mirrors
+Red Bull|Halo|Flow Conditioning|Halo turning vane
+McLaren|Sidepod Inlet|Flow Conditioning|Revised inlet
+McLaren|Coke/Engine Cover|Flow Conditioning|New cover and coke line
+McLaren|Coke/Engine Cover|Flow Conditioning|Optional alternative sidepod shape
+McLaren|Cooling Louvres|Circuit specific - Cooling Range|New louvre layout
+McLaren|Floor Edge|Local Load|Revised floor edge
+McLaren|Diffuser|Local Load|Revised diffuser
+McLaren|Rear Suspension|Flow Conditioning|Revised fairings
+McLaren|Rear Wing|Drag reduction|Alternative Straight Mode flap position
+Williams|Floor Body|Local Load|New floor assembly
+Williams|Tail|Local Load|Revised tail
+Williams|Front Corner|Flow Conditioning|Reprofiled duct devices
+Williams|Rear Suspension|Local Load|Realigned cladding
+Williams|Rear Corner|Local Load|New brake duct furniture
+Racing Bulls|Front Wing|Flow Conditioning|New front wing
+Racing Bulls|Front Corner|Flow Conditioning|New brake duct and lip
+Racing Bulls|Front Suspension|Flow Conditioning|Suspension leg profiles
+Audi|Front Wing / Nose|Flow Conditioning|New front wing and nose
+Audi|Front Suspension|Flow Conditioning|New suspension covers
+Audi|Floor Body / Diffuser|Local Load|New floor
+Audi|Halo / Coke/Engine Cover|Flow Conditioning|New bodywork and halo fairing
+Audi|Rear Corner|Local Load|New suspension covers and duct parts
+Audi|Rear Wing|Local Load|New rear wing and beam wing
+Cadillac|Front Corner|Brake Cooling|More brake cooling capacity
+Cadillac|Front Suspension|Flow Conditioning|Fairings matched to the front corner
+Cadillac|Diffuser|Local Load|Winglet lower edge
+@1308 https://racer.com/2026/10/01/technical-updates-2026-bahrain-grand-prix-in-malaysia
+Mercedes|Floor Body|Local Load|Full new floor, diffuser roof, sidewall and winglet
+Mercedes|Rear Corner|Local Load|Updated fairings and rear corner
+Mercedes|Coke/Engine Cover|Local Load|Rear bodywork tweaks
+McLaren|Coke/Engine Cover|Circuit specific - Cooling Range|High-cooling cover for Malaysia
+Alpine|Front Corner|Circuit specific - Cooling Range|Front drum exits for brake cooling
+Red Bull|Floor Board|Local Load|New floor board geometry
+Ferrari|Diffuser|Local Load|Diffuser winglet cascade
+Racing Bulls|Front Wing Flap|Circuit specific - Balance Range|New flap with balance options
+Racing Bulls|Rear Wing|Local Load|Redesigned support parts
+Haas|Rear Impact Structure|Circuit specific - Local Load|Crash structure tuned for Sepang
+@1296 https://www.fia.com/system/files/decision-document/2026_singapore_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Corner|Circuit specific - Cooling Range|More brake cooling
+Mercedes|Front Wing|Flow Conditioning|Two-element design with new chord split
+Mercedes|Front Wing Endplate|Flow Conditioning|Endplate and footplate for the new wing
+Red Bull|Front Wing|Local Load|Revised endplate and flap
+Red Bull|Rear Corner|Reliability|Larger exit duct for Singapore braking
+@1297 https://www.fia.com/system/files/decision-document/2026_united_states_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Corner|Flow Conditioning|Revised scoop, furniture and fairings
+McLaren|Rear Corner|Flow Conditioning|Revised rear corner furniture
+McLaren|Diffuser|Flow Conditioning|New diffuser geometry
+Red Bull|Front Wing Endplate|Local Load|Optional tyre-temperature vane on the footplate
+Red Bull|Front Corner|Reliability|Revised gaiter at full lock
+Ferrari|Floor Body|Local Load|New board braces and front leading edge
+Ferrari|Floor Board|Local Load|Part of the floor package
+Ferrari|Sidepod/Coke|Flow Conditioning|Smaller inlet, reshaped undercut and coke line
+Ferrari|Diffuser|Local Load|New volume, expansion, fences and trailing edge
+Racing Bulls|Front Wing Endplate|Flow Conditioning|New endplate
+Racing Bulls|Rear Wing|Local Load|New flaps
+Racing Bulls|Floor Body|Local Load|Multiple floor changes
+Racing Bulls|Coke/Engine Cover|Flow Conditioning|Reprofiled shoulder and undercut
+Audi|Front Corner|Flow Conditioning|New front brake duct
+Audi|Floor Board|Flow Conditioning|New floor board
+Audi|Mirror Stay|Flow Conditioning|New mirror stay
+Alpine|Floor Edge|Local Load|New rear floor corner
+Alpine|Rear Wing|Local Load|Reprofiled second and third flaps
+Cadillac|Floor Fences|Flow Conditioning|Forward floor fences
+Cadillac|Cooling Louvres|Performance - Cooling Range|Top deck louvres
+@1298 https://www.fia.com/system/files/decision-document/2026_mexico_city_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Cooling Louvres|Circuit specific - Cooling Range|Extended louvres for altitude
+Red Bull|Coke/Engine Cover|Reliability|Larger exit louvres
+Red Bull|Sidepod/Coke|Local Load|Sidepod and floor split revised
+Ferrari|Coke/Engine Cover|Circuit specific - Cooling Range|Bigger rear exit and extra louvres
+Ferrari|Cooling Louvres|Circuit specific - Cooling Range|Part of the cooling package
+Racing Bulls|Coke/Engine Cover|Circuit specific - Cooling Range|Enlarged upper exit
+Racing Bulls|Cooling Louvres|Circuit specific - Cooling Range|Optional extra louvre panel
+Audi|Rear Corner|Local Load|Revised rear deflector
+Alpine|Exhaust Tailpipe|Reliability|Tailpipe vanes trimmed
+@1299 https://www.fia.com/system/files/decision-document/2026_sao_paulo_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Front Wing|Flow Conditioning|New front wing
+McLaren|Rear Wing|Local Load|New rear wing
+McLaren|Beam Wing|Flow Conditioning|New beam wing
+McLaren|Floor Board|Flow Conditioning|Minor floor furniture
+@1300 https://www.fia.com/system/files/decision-document/2026_las_vegas_grand_prix_-_car_presentation_submissions.pdf
+McLaren|Floor Board|Flow Conditioning|New board and edge
+McLaren|Floor Edge|Flow Conditioning|Small rear floor change
+Mercedes|Rear Wing|Circuit specific - Drag Range|Winglets removed for Vegas
+Mercedes|Mirror Stay|Circuit specific - Drag Range|Trimmed mirror stay
+Mercedes|Rear Corner|Local Load|Rear corner winglets moved
+Mercedes|Coke/Engine Cover|Cooling Range|Narrower rear exit for Vegas
+Red Bull|Front Wing Endplate|Local Load|Diveplane lowered and shortened
+Ferrari|Floor Board|Circuit specific - Drag Range|Single-element low-drag board
+Racing Bulls|Floor Board|Circuit specific - Drag Range|Shorter board elements
+Racing Bulls|Rear Corner|Circuit specific - Drag Range|Lower-load drum winglets
+Racing Bulls|Front Wing Flap|Circuit specific - Balance Range|Low-balance flap
+Haas|Rear Wing|Drag reduction|Alternative Straight Mode arrangement
+Audi|Rear Corner|Circuit specific - Drag Range|Revised rear deflector for Vegas
+@1301 https://www.fia.com/system/files/decision-document/2026_qatar_grand_prix_-_car_presentation_submissions.pdf
+Audi|Front Corner|Flow Conditioning|Updated front brake duct deflector
+@1302 https://www.fia.com/system/files/decision-document/2026_abu_dhabi_grand_prix_-_car_presentation_submissions.pdf
+Mercedes|Rear Wing|Local Load|New endplate, tip winglets removed, inverted flap in Straight Mode
+Red Bull|Front Wing Endplate|Local Load|Diveplane raised
+Audi|Front Corner|Flow Conditioning|Revised lower brake duct deflector

@@ -19,6 +19,21 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-weight:600}.legend span{display:inline-flex;align-items:center;gap:8px}
+.mk{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid;vertical-align:middle;margin:1px}
+.mk.track{border-style:solid}.mk.reliability{border-style:dotted}
+.lane{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.evc{scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--k);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.evh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.kt{font-weight:900;color:var(--k);white-space:nowrap}
+.evc svg{width:100%;height:auto;background:var(--car);border-radius:8px}.evc .pl{font-size:9px;fill:var(--mute)}
+.evc ul{margin:0;padding-left:18px;font-size:14px;flex:1}.evc li{margin-bottom:4px}
+.evm{border-collapse:collapse;font-size:13px}.evm th,.evm td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;white-space:nowrap}
+.evm tbody th{text-align:left;padding-right:12px}.evm tbody th a{text-decoration:none;font-weight:600}.evm td a{text-decoration:none;display:inline-flex;min-width:24px;min-height:24px;align-items:center;justify-content:center}
+.evm tr.sel{background:color-mix(in srgb,var(--team) 12%,transparent)}
+.bar .t.st{display:flex}.bar .t.st span{position:static;border-radius:0}
+.kd{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;border:1px solid}
+</style>
 </head>
 <body>
 
@@ -31,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .nav a.on{color:#fff;box-shadow:inset 0 -3px 0 #fff}
 </style>
 <header class="nav"><div class="wrap"><b>F1 hub</b><nav class="scroll" id="nav">
-<a href="#home">Season</a><a href="#teams">Teams</a><a href="#drivers">Drivers</a><a href="#races">Races</a><a href="#tech">Car tech</a><a href="#engines">Engines</a><a href="#upgrades">Upgrades</a><a href="#ferrari">Ferrari 2027</a>
+<a href="#home">Season</a><a href="#teams">Teams</a><a href="#drivers">Drivers</a><a href="#races">Races</a><a href="#tech">Car tech</a><a href="#engines">Engines</a><a href="#evolution">Evolution</a><a href="#upgrades">Upgrades</a><a href="#ferrari">Ferrari 2027</a>
 </nav></div></header>
 
 <style>
@@ -138,7 +153,7 @@ function route(){
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",h.startsWith(a.getAttribute("href").slice(1).replace(/s$/,""))));
   document.documentElement.style.setProperty("--team","#e2261c");
   const [k,...rest]=h.split("-");const id=rest.join("-");
-  const r={home,teams,team,drivers,driver,races,race,tech,engines,upgrades,ferrari}[k]||home;
+  const r={home,teams,team,drivers,driver,races,race,tech,engines,evolution,upgrades,ferrari}[k]||home;
   Promise.resolve(r(id)).catch(e=>{app.innerHTML=page(`<div class="empty">Couldn't load this page (${esc(e.message)}).</div>`)});
   scrollTo(0,0);
 }
@@ -153,7 +168,7 @@ function home(){
   <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.filter(m=>m.ran).length||"—"}</b><span>Rounds with results</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+
   page(`<div class="grid2"><div class="card"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Points by engine family</h3><div class="bars">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const e=S.engines.find(x=>x.name===n)||{};return `<div class="bar"><a href="#engines">${esc(n)}</a><div class="t"><span style="width:${v/1325*100}%;background:${e.colour||"#888"}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
-  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
+  <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#evolution","Design evolution","Wings, sidepods, floors by round"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
 }
 
 /* ---------- Teams ---------- */
@@ -182,7 +197,7 @@ async function team(id){
   <div class="kpis"><div><b>P${t.position}</b><span>Championship</span></div><div><b>${t.points}</b><span>Points</span></div><div><b>${t.wins}</b><span>Wins</span></div><div><b>${t.poles}</b><span>Poles</span></div></div>`,"hero")+
   page(`${pace.length?trackTypes(pace,id,t.colour):""}<div class="grid2"><div class="card"><h3>Race pace by round</h3><p class="small mute">Best driver's average clean lap, gap to the fastest car, seconds per lap.</p>${pace.length?`<div class="bars">${pace.map(p=>{const g=p.gaps[id];return `<div class="bar"><a href="#race-${p.meeting.meeting_key}">${esc(p.meeting.name.replace(/ Grand Prix/,""))}</a><div class="t"><span style="width:${g==null?0:Math.max(Math.min(g/1.5,1)*100,1.5)}%;background:${t.colour}"></span></div><span class="v">${g==null?"—":g<0.0005?"Fastest":"+"+g.toFixed(2)}</span></div>`}).join("")}</div>`:noTiming}</div>
   <div class="card"><h3>Drivers</h3>${drv.length?drv.map(d=>`<a class="tile" style="--c:${t.colour};margin-bottom:8px" href="#driver-${d.driver_number}"><b>${esc(d.full_name)}</b><span>#${d.driver_number}${d.points!=null?` · ${d.points} pts`:""}</span></a>`).join(""):noTiming}
-  <h3 style="margin-top:18px">Upgrades</h3>${ups.length?ups.map(u=>`<span class="up">${esc(roundName(u.meeting_key))}: ${esc(u.component)}</span>`).join(""):`<p class="small mute">No upgrade records loaded yet.</p>`}</div></div>
+  <h3 style="margin-top:18px">Upgrades</h3>${ups.length?`<p class="small">${new Set(ups.filter(u=>u.kind==="evolution").map(u=>u.meeting_key)).size} rounds with design changes, ${new Set(ups.filter(u=>u.kind==="track").map(u=>u.meeting_key)).size} with track-specific parts. <a href="#evolution-${id}.fw">See how the car evolved, part by part →</a></p>`:`<p class="small mute">No upgrade records loaded yet.</p>`}</div></div>
   <div class="card" style="margin-top:24px"><h3>Car design, part by part</h3><div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>${esc(t.name)}'s solution</th></tr></thead><tbody>${els||`<tr><td colspan="2" class="mute">No team-specific design detail in the coverage reviewed.</td></tr>`}</tbody></table></div></div>`);
 }
 // Average race-pace gap by track type, for this team against the other top teams.
@@ -265,7 +280,7 @@ async function race(key){
   }
   if(m.cancelled)body=`<div class="empty">This round is on the calendar data but has no race results, so it didn't run.</div>`;
   const ups=S.upgrades.filter(u=>u.meeting_key===m.meeting_key);
-  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(u=>`<span class="up"><span class="dot" style="background:${tm(u.team_id).colour}"></span>${esc(tm(u.team_id).name)}: ${esc(u.component)}</span>`).join("")}</div>`:""));
+  app.innerHTML=page(`<div class="crumb"><a href="#races">Races</a></div><h1>${esc(m.name)}</h1><p class="mute">Round ${m.round} · ${esc(m.circuit||"")} · ${esc(m.date_start||"")}</p>${m.notes?`<p>${esc(m.notes)}</p>`:""}`,"hero")+page(body+(ups.length?`<div class="card" style="margin-top:24px"><h3>Upgrades brought</h3>${ups.map(upChip).join("")}<p class="small"><a href="${esc(ups[0].source)}" target="_blank" rel="noopener">FIA document ↗</a></p></div>`:""));
 }
 
 /* ---------- Car tech ---------- */
@@ -318,10 +333,80 @@ function engines(arg){
   document.querySelectorAll(".hot").forEach(g=>{g.classList.toggle("on",g.dataset.pu===part);const go=()=>location.hash=`engines-${mid}.${g.dataset.pu}`;g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
 }
 
+
+/* ---------- Design evolution ---------- */
+// Each FIA declaration is tagged in the database: kind = evolution (a permanent design change),
+// track (a part fitted for one circuit's drag, cooling, balance or steering needs) or reliability.
+const KIND={evolution:{n:"Design evolution",c:null},track:{n:"Track spec",c:"#e8890c"},reliability:{n:"Reliability fix",c:"#8a9096"}};
+const AREAS=[["fw","Front wing"],["sp","Sidepods & bodywork"],["rw","Rear wing"],["fl","Floor"],["ot","Corners & other"]];
+const SHORT={"Australian":"AUS","Chinese":"CHN","Japanese":"JPN","Miami":"MIA","Canadian":"CAN","Monaco":"MON","Barcelona":"BAR","Austrian":"AUT","British":"GBR","Belgian":"BEL","Hungarian":"HUN","Dutch":"NED","Italian":"ITA","Spanish":"MAD","Azerbaijan":"AZE","Bahrain":"SEP","Singapore":"SIN","United States":"USA","Mexico City":"MEX","São Paulo":"BRA","Las Vegas":"LVG","Qatar":"QAT","Abu Dhabi":"ABU"};
+const rname=m=>m.meeting_key===1308?"Bahrain GP (at Sepang)":m.name.replace(/ Grand Prix/," GP");
+const rshort=m=>SHORT[m.name.replace(/ Grand Prix/,"")]||m.name.slice(0,3).toUpperCase();
+const kcol=(k,team)=>KIND[k]?.c||tm(team).colour;
+const upRounds=()=>{const ks=new Set(S.upgrades.map(u=>u.meeting_key));return S.meetings.filter(m=>ks.has(m.meeting_key)).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)))};
+
+// Schematic drawings of each area, with named sub-parts that light up when a declaration touches them.
+// These are generic diagrams of a 2026 car, not any team's actual shapes.
+function partSvg(area,lit,col,label){
+  const f=p=>lit.has(p)?col:"var(--car2)", s=p=>lit.has(p)?"var(--ink)":"none";
+  const g=(p,d)=>`<g fill="${f(p)}" stroke="${s(p)}" stroke-width="1.5">${d}</g>`;
+  let v="";
+  if(area==="fw")v=`<svg viewBox="0 0 240 120" role="img" aria-label="${label}">${g("nose",`<path d="M108 4 L132 4 L128 70 L112 70 Z"/>`)}${g("main",`<rect x="22" y="72" width="196" height="16" rx="5"/>`)}${g("flap",`<rect x="30" y="56" width="74" height="11" rx="4"/><rect x="136" y="56" width="74" height="11" rx="4"/><rect x="38" y="42" width="62" height="9" rx="4"/><rect x="140" y="42" width="62" height="9" rx="4"/>`)}${g("ep",`<rect x="8" y="34" width="12" height="70" rx="3"/><rect x="220" y="34" width="12" height="70" rx="3"/>`)}<text x="120" y="114" text-anchor="middle" class="pl">nose · elements · flaps · endplates</text></svg>`;
+  else if(area==="sp")v=`<svg viewBox="0 0 240 120" role="img" aria-label="${label}">${g("coke",`<path d="M40 52 Q60 40 80 42 L200 70 Q214 76 214 86 L60 86 Q40 84 40 70 Z"/>`)}${g("inlet",`<path d="M30 46 L52 42 L52 84 L30 80 Z"/>`)}${g("louvre",`<rect x="110" y="48" width="8" height="12" rx="2"/><rect x="124" y="51" width="8" height="12" rx="2"/><rect x="138" y="55" width="8" height="12" rx="2"/><rect x="152" y="58" width="8" height="12" rx="2"/>`)}${g("top",`<path d="M66 40 Q90 14 120 18 L124 26 Q94 24 76 42 Z"/><rect x="58" y="30" width="18" height="8" rx="3"/>`)}<text x="120" y="112" text-anchor="middle" class="pl">inlet · body & coke · louvres · halo/mirror</text></svg>`;
+  else if(area==="rw")v=`<svg viewBox="0 0 240 120" role="img" aria-label="${label}">${g("main",`<rect x="30" y="30" width="180" height="18" rx="5"/>`)}${g("flap",`<rect x="34" y="12" width="172" height="13" rx="5"/>`)}${g("ep",`<rect x="14" y="6" width="14" height="74" rx="3"/><rect x="212" y="6" width="14" height="74" rx="3"/>`)}${g("pylon",`<rect x="106" y="48" width="8" height="34"/><rect x="126" y="48" width="8" height="34"/>`)}${g("beam",`<rect x="64" y="84" width="112" height="10" rx="4"/>`)}<text x="120" y="112" text-anchor="middle" class="pl">flaps · mainplane · endplates · pylons · beam wing</text></svg>`;
+  else if(area==="fl")v=`<svg viewBox="0 0 240 120" role="img" aria-label="${label}">${g("body",`<path d="M40 30 L200 30 L206 86 L34 86 Z"/>`)}${g("front",`<rect x="18" y="34" width="18" height="48" rx="4"/><rect x="40" y="30" width="16" height="56" rx="3" opacity=".7"/>`)}${g("edge",`<rect x="40" y="22" width="160" height="7" rx="3"/><rect x="40" y="87" width="160" height="7" rx="3"/>`)}${g("dif",`<path d="M200 32 L230 40 L230 76 L200 84 Z"/>`)}<text x="120" y="112" text-anchor="middle" class="pl">front boards/fences · floor body · edges · diffuser</text></svg>`;
+  else{const z=[...lit].join(" "),on=k=>z.includes(k),F=b=>b?col:"var(--car2)",fr=on("front"),rr=on("rear corner")||on("rear suspension"),tl=on("exhaust")||on("tail")||on("impact");
+    v=`<svg viewBox="0 0 240 120" role="img" aria-label="${label}"><path d="M60 50 L200 46 L220 60 L200 74 L60 70 L20 64 L20 56 Z" fill="var(--car)" stroke="var(--line)"/><rect x="40" y="28" width="26" height="16" rx="5" fill="${F(fr)}"/><rect x="40" y="76" width="26" height="16" rx="5" fill="${F(fr)}"/><rect x="160" y="24" width="30" height="20" rx="5" fill="${F(rr)}"/><rect x="160" y="76" width="30" height="20" rx="5" fill="${F(rr)}"/><rect x="200" y="54" width="18" height="12" rx="3" fill="${F(tl)}"/><text x="120" y="112" text-anchor="middle" class="pl">front corners · rear corners · tailpipe/tail/crash structure</text></svg>`}
+  return v;
+}
+
+function evolution(arg){
+  const [tid,ar]=(arg||"").split(".");
+  const team=S.teams.find(t=>t.id===tid)||S.teams.find(t=>t.id==="fer")||S.teams[0];
+  const area=AREAS.find(a=>a[0]===ar)?ar:"fw";
+  document.documentElement.style.setProperty("--team",team.colour);
+  if(!S.upgrades.length){app.innerHTML=page(`<h1>Design evolution</h1><div class="empty">No upgrade records loaded yet.</div>`);return}
+  const rounds=upRounds();
+  const mine=S.upgrades.filter(u=>u.team_id===team.id);
+  const inArea=mine.filter(u=>u.area===area);
+  const byRound=k=>inArea.filter(u=>u.meeting_key===k);
+  // Version numbers count only design evolutions; track specs and fixes branch off the current version.
+  let ver=0;const evoCards=[],trkCards=[];
+  rounds.forEach(m=>{const us=byRound(m.meeting_key);if(!us.length)return;
+    const ev=us.filter(u=>u.kind==="evolution"),tr=us.filter(u=>u.kind!=="evolution");
+    if(ev.length){ver++;evoCards.push(card(m,ev,"evolution",`v${ver}`))}
+    if(tr.length)trkCards.push(card(m,tr,tr.every(u=>u.kind==="reliability")?"reliability":"track",ver?`on v${ver}`:"base"));
+  });
+  function card(m,us,k,tag){const lit=new Set(us.map(u=>u.part));const col=kcol(k,team.id);
+    return `<div class="evc" style="--k:${col}"><div class="evh"><b>${esc(rname(m))}</b><span class="kt">${esc(tag)}</span></div>${partSvg(area,lit,col,`${team.name} ${AREAS.find(a=>a[0]===area)[1]} changes at ${rname(m)}`)}<ul>${us.map(u=>`<li><b>${esc(u.component)}</b> — ${esc(u.description||"")}<span class="small mute"> (${esc(u.reason)})</span></li>`).join("")}</ul><a class="small" href="${esc(us[0].source)}" target="_blank" rel="noopener">${us[0].source.includes("fia.com")?"FIA document, with the team's images":"Source"} ↗</a></div>`}
+  // Matrix: every team × every round for this area, coloured by kind.
+  const cell=(t,m)=>{const us=S.upgrades.filter(u=>u.team_id===t.id&&u.meeting_key===m.meeting_key&&u.area===area);if(!us.length)return `<td></td>`;
+    const ks=[...new Set(us.map(u=>u.kind))].sort();return `<td><a href="#evolution-${t.id}.${area}" title="${esc(t.name)} · ${esc(rname(m))}: ${esc(us.map(u=>u.component).join(", "))}">${ks.map(k=>`<i class="mk ${k}" style="background:${k==="evolution"?t.colour:"transparent"};border-color:${kcol(k,t.id)}"></i>`).join("")}</a></td>`};
+  const tally=t=>{const us=S.upgrades.filter(u=>u.team_id===t.id&&u.area===area);return {e:new Set(us.filter(u=>u.kind==="evolution").map(u=>u.meeting_key)).size,t:new Set(us.filter(u=>u.kind==="track").map(u=>u.meeting_key)).size}};
+  const mx=Math.max(1,...S.teams.map(t=>{const x=tally(t);return x.e+x.t}));
+  app.innerHTML=page(`<h1>Design evolution</h1><p>How each car's front wing, sidepods, rear wing and floor changed through 2026, from every team's declarations to the FIA at each round. <b>Design evolutions</b> are permanent changes that stay on the car; <b>track specs</b> are parts fitted for one circuit's drag, cooling, balance or steering needs, and usually come off again.</p>
+  <div class="legend"><span><i class="mk evolution" style="background:${team.colour};border-color:${team.colour}"></i>Design evolution</span><span><i class="mk track" style="border-color:${KIND.track.c}"></i>Track spec</span><span><i class="mk reliability" style="border-color:${KIND.reliability.c}"></i>Reliability fix</span></div>`,"hero")+
+  page(`<div class="chips" role="group" aria-label="Team">${S.teams.map(t=>`<a class="chip" aria-pressed="${t.id===team.id}" href="#evolution-${t.id}.${area}"><i style="background:${t.colour}"></i>${esc(t.name)}</a>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Part">${AREAS.map(([k,n])=>`<a class="chip" aria-pressed="${k===area}" href="#evolution-${team.id}.${k}">${n}</a>`).join("")}</div>
+  <h2>${esc(team.name)}: ${AREAS.find(a=>a[0]===area)[1].toLowerCase()}</h2>
+  <p class="mute">${evoCards.length} design steps and ${trkCards.length} track-specific or reliability changes across the season. Lit areas on each drawing show which part of the ${AREAS.find(a=>a[0]===area)[1].toLowerCase()} changed.</p>
+  <h3>Design evolution: stays on the car</h3><div class="lane">${evoCards.join("")||`<p class="mute">No permanent changes declared to this area.</p>`}</div>
+  <h3 style="margin-top:22px">Track specs and fixes: fitted for one event</h3><div class="lane">${trkCards.join("")||`<p class="mute">No circuit-specific parts declared for this area.</p>`}</div>`)+
+  page(`<h2>Every team, round by round</h2><p class="mute">${AREAS.find(a=>a[0]===area)[1]} changes. A solid dot is a design evolution, an orange ring a track spec, a grey ring a reliability fix. Select a row to see that team's drawings.</p>
+  <div class="scroll"><table class="evm"><thead><tr><th>Team</th>${rounds.map(m=>`<th title="${esc(rname(m))}">${rshort(m)}</th>`).join("")}</tr></thead><tbody>${S.teams.map(t=>`<tr class="${t.id===team.id?"sel":""}"><th><a href="#evolution-${t.id}.${area}">${esc(t.name)}</a></th>${rounds.map(m=>cell(t,m)).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="card" style="margin-top:24px"><h3>Rounds with a change, by type</h3><p class="small mute">Number of rounds at which each team brought a design evolution (solid) or a track spec (light) for this area.</p><div class="bars">${S.teams.map(t=>{const x=tally(t);return `<div class="bar"><a href="#evolution-${t.id}.${area}">${esc(t.name)}</a><div class="t st"><span style="width:${x.e/mx*100}%;background:${t.colour}"></span><span style="width:${x.t/mx*100}%;background:${KIND.track.c};opacity:.55"></span></div><span class="v">${x.e} + ${x.t}</span></div>`}).join("")}</div></div>
+  <p class="small mute" style="margin-top:14px">Drawings are generic schematics of a 2026 car that show where a change was made, not each team's actual shapes; each card links to the FIA document, which carries the team's own images. The Bahrain GP held at Sepang uses a press summary because its FIA document wasn't reachable.</p>`);
+}
+
 /* ---------- Upgrades ---------- */
-function upgrades(){
-  const by={};S.upgrades.forEach(u=>(by[u.meeting_key]=by[u.meeting_key]||[]).push(u));
-  app.innerHTML=page(`<h1>Upgrade timeline</h1><p class="mute">Every package each team declared, by round, from the FIA's car presentation documents.</p>${S.upgrades.length?`<div class="tl">${S.meetings.filter(m=>by[m.meeting_key]).map(m=>`<div class="row card"><div><a href="#race-${m.meeting_key}">${m.round}. ${esc(m.name.replace(/ Grand Prix/,""))}</a></div><div>${by[m.meeting_key].map(u=>`<span class="up"><span class="dot" style="background:${tm(u.team_id).colour}"></span>${esc(tm(u.team_id).name)}: ${esc(u.component)}</span>`).join("")}</div></div>`).join("")}</div>`:`<div class="empty">No upgrade records loaded yet. They come from the FIA's per-race car presentation documents and are added round by round.</div>`}`);
+const upChip=u=>`<span class="up" title="${esc(u.description||"")}"><span class="dot" style="background:${tm(u.team_id).colour}"></span>${esc(tm(u.team_id).name)}: ${esc(u.component)} <span class="kd" style="color:${kcol(u.kind,u.team_id)};border-color:${kcol(u.kind,u.team_id)}">${u.kind==="evolution"?"design":u.kind==="track"?"track":"fix"}</span></span>`;
+function upgrades(f){
+  const kinds={all:"All",evolution:"Design evolution",track:"Track specs",reliability:"Reliability"};const k=kinds[f]?f:"all";
+  const list=S.upgrades.filter(u=>k==="all"||u.kind===k);
+  const by={};list.forEach(u=>(by[u.meeting_key]=by[u.meeting_key]||[]).push(u));
+  app.innerHTML=page(`<h1>Upgrade timeline</h1><p class="mute">Every part each team declared to the FIA at each round of 2026 (${S.upgrades.length} in all), tagged as a design evolution, a track-specific part or a reliability fix. For part-by-part drawings, see <a href="#evolution">Design evolution</a>.</p>
+  <div class="chips">${Object.entries(kinds).map(([x,n])=>`<a class="chip" aria-pressed="${x===k}" href="#upgrades-${x}">${n} (${x==="all"?S.upgrades.length:S.upgrades.filter(u=>u.kind===x).length})</a>`).join("")}</div>
+  ${list.length?`<div class="tl">${upRounds().filter(m=>by[m.meeting_key]).map(m=>`<div class="row card"><div><a href="#race-${m.meeting_key}">${esc(rname(m))}</a><br><a class="small mute" href="${esc(by[m.meeting_key][0].source)}" target="_blank" rel="noopener">Source ↗</a></div><div>${by[m.meeting_key].map(upChip).join("")}</div></div>`).join("")}</div>`:`<div class="empty">No upgrade records loaded yet.</div>`}`);
 }
 
 /* ---------- Ferrari 2027 ---------- */
