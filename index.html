@@ -34,6 +34,15 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .bar .t.st{display:flex}.bar .t.st span{position:static;border-radius:0}
 .kd{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;border:1px solid}
 </style>
+<style>
+.gridcars{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:14px}
+.carcard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.cch a{text-decoration:none;font-size:18px}
+.carv{width:100%;height:auto;display:block;background:linear-gradient(transparent 82%,color-mix(in srgb,var(--ink) 8%,transparent) 82%);border-radius:8px}
+.carv a{cursor:pointer}.carv .hp:hover>*,.carv .hp:focus-visible>*{filter:brightness(1.35) drop-shadow(0 0 3px var(--c))}
+.carv a:focus-visible{outline:none}.carv .hp:focus-visible>*{stroke:var(--ink);stroke-width:2}
+.ccl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.ccl a{font-weight:600}.ccl span{margin-left:auto}
+</style>
 </head>
 <body>
 
@@ -165,7 +174,7 @@ function home(){
   const [t1,t2]=S.teams;
   app.innerHTML=page(`<h1>${esc(t1.name)} won the first season of the new rules by ${t1.points-t2.points} points; Ferrari's car was the best in slow corners but lost on the straights.</h1>
   <p class="mute">A linked hub for the 2026 season. Every team, driver and race has its own page, built from results and lap times, alongside the car and engine explorers.</p>
-  <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.filter(m=>m.ran).length||"—"}</b><span>Rounds with results</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+
+  <div class="kpis"><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>${S.meetings.filter(m=>m.ran).length||"—"}</b><span>Rounds with results</span></div><div><b>${S.tech.length}</b><span>Team design entries</span></div><div><b>${S.sessions.filter(s=>s.ingested_at).length}</b><span>Sessions with lap data</span></div></div>`,"hero")+page(grid())+
   page(`<div class="grid2"><div class="card"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Points by engine family</h3><div class="bars">${Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([n,v])=>{const e=S.engines.find(x=>x.name===n)||{};return `<div class="bar"><a href="#engines">${esc(n)}</a><div class="t"><span style="width:${v/1325*100}%;background:${e.colour||"#888"}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
   <h3 style="margin-top:20px">Explore</h3><div class="grid3">${[["#teams","Teams","Season arc, car design, pace"],["#drivers","Drivers","Results and team-mate battles"],["#races","Races","Results, race pace, tyre stints"],["#tech","Car tech","Every team's aero parts"],["#engines","Engines","Five manufacturers, part by part"],["#evolution","Design evolution","Wings, sidepods, floors by round"],["#ferrari","Ferrari 2027","Engine and aero plan"]].map(([h,n,d])=>`<a class="tile" href="${h}"><b>${n}</b><span>${d}</span></a>`).join("")}</div></div></div>`);
@@ -333,6 +342,35 @@ function engines(arg){
   document.querySelectorAll(".hot").forEach(g=>{g.classList.toggle("on",g.dataset.pu===part);const go=()=>location.hash=`engines-${mid}.${g.dataset.pu}`;g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
 }
 
+
+
+/* ---------- Car illustrations ---------- */
+// Original side-view drawings in each team's main livery colours (no logos or sponsor marks).
+const LIV={mer:["#2a2d30","#00a19b"],fer:["#dc0000","#f4f4f4"],rbr:["#1e2a5a","#e2261c"],mcl:["#ff8000","#1a1a1a"],rb:["#eef0f2","#3b6dff"],alp:["#0a6fd6","#ff87bc"],has:["#eeeeee","#d71920"],aud:["#8c9094","#c8102e"],wil:["#0d3e8a","#37bef0"],ast:["#00594f","#cedc00"],cad:["#1a1a1a","#c8a35a"]};
+function carSvg(t){
+  const [a,b]=LIV[t.id]||[t.colour,"#111"],k="#16181a",id=t.id;
+  const hot=(ar,lab,inner)=>`<a class="hp" href="#evolution-${id}.${ar}" aria-label="${esc(t.name)} ${lab}"><title>${esc(lab)}: how it evolved</title>${inner}</a>`;
+  return `<svg class="carv" viewBox="0 0 400 124" role="img" aria-label="${esc(t.name)} car">
+  ${hot("fl","Floor",`<path d="M62 97 L334 95 L340 101 L58 103 Z" fill="${k}"/><path d="M62 97 L334 95 L336 97 L64 99 Z" fill="${b}" opacity=".8"/>`)}
+  <a href="#team-${id}" aria-label="${esc(t.name)} team page"><path d="M22 88 L112 72 L120 90 Z" fill="${a}"/>
+  <path d="M110 72 L168 60 L204 58 L244 50 L268 44 L284 50 L334 80 L334 94 L110 94 Z" fill="${a}"/>
+  <path d="M112 84 L330 84 L332 89 L112 90 Z" fill="${b}"/>
+  <ellipse cx="190" cy="60" rx="20" ry="5" fill="${k}"/><path d="M168 60 Q192 38 226 52" stroke="${k}" stroke-width="5" fill="none"/>
+  <rect x="246" y="42" width="16" height="9" rx="3" fill="${k}"/></a>
+  ${hot("sp","Sidepods & bodywork",`<path d="M148 74 Q158 66 176 66 L250 72 Q288 80 302 94 L148 94 Z" fill="${a}" stroke="${b}" stroke-width="2"/><path d="M150 72 L164 68 L164 92 L150 92 Z" fill="${k}"/>`)}
+  ${hot("rw","Rear wing",`<rect x="336" y="16" width="38" height="56" rx="4" fill="${k}"/><rect x="340" y="20" width="30" height="7" rx="2" fill="${b}"/><rect x="340" y="31" width="30" height="5" rx="2" fill="${a}"/><rect x="330" y="70" width="8" height="16" fill="${k}"/><rect x="336" y="78" width="30" height="6" rx="2" fill="${k}"/>`)}
+  ${hot("fw","Front wing",`<rect x="6" y="76" width="7" height="22" rx="2" fill="${b}"/><rect x="10" y="90" width="72" height="6" rx="2" fill="${k}"/><rect x="14" y="83" width="58" height="4" rx="2" fill="${a}"/>`)}
+  <circle cx="94" cy="92" r="25" fill="#0d0e0f"/><circle cx="94" cy="92" r="13" fill="#3a3e42"/><circle cx="94" cy="92" r="4" fill="${b}"/>
+  <circle cx="300" cy="90" r="28" fill="#0d0e0f"/><circle cx="300" cy="90" r="14" fill="#3a3e42"/><circle cx="300" cy="90" r="4" fill="${b}"/>
+  </svg>`;
+}
+function grid(){
+  const steps=id=>new Set(S.upgrades.filter(u=>u.team_id===id&&u.kind==="evolution").map(u=>u.meeting_key)).size;
+  return `<h2>The 2026 grid</h2><p class="mute">Select a car for its team page, or a front wing, sidepod, rear wing or floor to see how that part evolved through the season.</p>
+  <div class="gridcars">${S.teams.map(t=>`<div class="carcard" style="--c:${t.colour}"><div class="cch"><a href="#team-${t.id}"><b>${t.position}. ${esc(t.name)}</b></a><span class="small mute">${t.points} pts · ${esc(t.engine)}</span></div>${carSvg(t)}
+  <div class="ccl small">${AREAS.slice(0,4).map(([k,n])=>`<a href="#evolution-${t.id}.${k}">${n.replace(" & bodywork","")}</a>`).join("")}<span class="mute">${steps(t.id)} rounds with design changes</span></div></div>`).join("")}</div>
+  <p class="small mute">Illustrations use each team's main livery colours on a generic 2026 car shape; they aren't exact replicas of the cars.</p>`;
+}
 
 /* ---------- Design evolution ---------- */
 // Each FIA declaration is tagged in the database: kind = evolution (a permanent design change),
