@@ -256,7 +256,7 @@ p.big{font-size:20px;margin:4px 0}p.big b{font-size:40px;font-weight:900;color:v
 .hero .tprof>div{background:#14171c;border-color:#262b33}.hero .tprof b{color:#eef1f5}
 .tprof{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin-bottom:14px}.tprof>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--team);padding:12px 14px}.tprof span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-family:var(--mono)}.tprof b{font-family:var(--disp);font-size:20px}.tprof small{font-family:Barlow,sans-serif;font-weight:500;color:var(--mute);font-size:13px}
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-top:2px solid var(--team)}.tstats div{padding:10px 12px 8px 0;border-right:1px solid var(--line)}.tstats b{display:block;font-family:var(--disp);font-style:italic;font-weight:900;font-size:36px;line-height:1}.tstats span{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:var(--mute)}
- .kc{width:100%;height:auto;display:block;background:#0f1114}.kc-edge{fill:none;stroke:#e8e8e8;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}.kc-road{fill:none;stroke:#3a3f47;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.kc-brake{fill:none;stroke:#e10600;stroke-width:22;stroke-linecap:butt;opacity:.55}.kc-mid{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;opacity:.35}.kc-arrow{fill:#fff}.kc-apex circle{fill:#f2c200;stroke:#0f1114;stroke-width:2}.kc-apex text{font:800 11px var(--disp);fill:#0f1114}
+ .kc{width:100%;height:auto;display:block;background:#0f1114}.kc-edge{fill:none;stroke:#e8e8e8;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}.kc-road{fill:none;stroke:#3a3f47;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.kc-brake{fill:none;stroke:#e10600;stroke-width:22;stroke-linecap:butt;opacity:.55}.kc-mid{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;opacity:.35}.kc-arrow{fill:#fff}.kc-off{font:600 11px var(--mono);fill:#aab}.kc-apex circle{fill:#f2c200;stroke:#0f1114;stroke-width:2}.kc-apex text{font:800 11px var(--disp);fill:#0f1114}
 .kc-big .kc{max-height:60vh}.kc-card{text-decoration:none;color:inherit;display:block}.kc-card h3{margin:0 0 8px}.kc-rank{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--red);color:#fff;margin-right:8px;font-size:15px}
 .kc-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-top:10px}.kc-stats div{background:var(--card,#fff);padding:8px 10px}.kc-stats b{display:block;font:800 20px var(--disp)}.kc-stats span{font-size:12px;color:var(--mute)}
 .vd{border-left:4px solid var(--line);padding:4px 0 6px 12px;margin:12px 0}.vd-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vd-s{font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;color:#fff}.vd-worked{background:#1f9d55}.vd-mixed{background:#b7791f}.vd-didnot{background:#c0392b}
@@ -1014,8 +1014,12 @@ function cornerGeom(P,C,k){
 }
 function cornerCard(P,C,k,passes,o={}){
   const g=cornerGeom(P,C,k),W=o.w||360,H=o.h||250;
-  const pts=g.seg.concat(passes.filter(p=>p.x!=null).flatMap(p=>[[p.x,p.y],p.ox!=null?[p.ox,p.oy]:[p.x,p.y]]));
-  const pr=projector(pts,W,H,26),seg=g.seg.map(pr);
+  // Frame the corner itself: 400 m of approach before the braking point and 300 m past the apex.
+  const d10=(i0,i1)=>{const p=g.at(i0),q=g.at(i1);return Math.hypot(q[0]-p[0],q[1]-p[1])/10};
+  let s0i=g.bs,acc=0;while(s0i>g.lo&&acc<400){acc+=d10(s0i-1,s0i);s0i--}
+  let e0i=g.a;acc=0;while(e0i<g.hi&&acc<300){acc+=d10(e0i,e0i+1);e0i++}
+  const view=[];for(let j=s0i;j<=e0i;j++)view.push(g.at(j));
+  const pr=projector(view,W,H,30),seg=view.map(pr);
   const sub=(i0,i1)=>{const r=[];for(let j=i0;j<=i1;j++)r.push(pr(g.at(j)));return r};
   const brk=sub(g.bs,g.a),ap=pr(g.at(g.a)),s0=seg[0],s1=seg[Math.min(4,seg.length-1)];
   const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0])*180/Math.PI;
@@ -1023,7 +1027,8 @@ function cornerCard(P,C,k,passes,o={}){
     const B=p.ox!=null?pr([p.ox,p.oy]):null;
     return `${B?`<line x1="${B[0].toFixed(1)}" y1="${B[1].toFixed(1)}" x2="${A[0].toFixed(1)}" y2="${A[1].toFixed(1)}" stroke="${c}" stroke-width="1.5" opacity=".7"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="3.2" fill="#fff" stroke="${cd}" stroke-width="1.6"/>`:""}<circle cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="4.4" fill="${c}" stroke="#fff" stroke-width="1"><title>Lap ${p.lap??"?"}: ${dAcr(p.overtaking)} passes ${dAcr(p.overtaken)} for P${p.position}</title></circle>`}).join("");
   const d=smoothPath(seg);
-  return `<svg class="kc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Corner ${k+1}: ${passes.length} passes">
+  const off=passes.filter(p=>{if(p.x==null)return false;const A=pr([p.x,p.y]);return A[0]<0||A[1]<0||A[0]>W||A[1]>H}).length;
+  return `<svg class="kc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Corner ${k+1}: ${passes.length} passes" overflow="hidden">${off?`<text x="${W-8}" y="${H-8}" text-anchor="end" class="kc-off">+${off} passes further up the straight</text>`:""}
   <path d="${d}" class="kc-edge"/><path d="${d}" class="kc-road"/><path d="${smoothPath(brk)}" class="kc-brake"/><path d="${d}" class="kc-mid"/>
   <g transform="translate(${s0[0].toFixed(1)} ${s0[1].toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="M-2 -7 L12 0 L-2 7 Z" class="kc-arrow"/></g>
   ${dots}
