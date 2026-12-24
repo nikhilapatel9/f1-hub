@@ -6,13 +6,13 @@
 <title>F1 hub</title>
 <meta name="claude:search" content="A linked hub for the 2026 Formula 1 season: team, driver and race pages, a clickable car explorer comparing every team's aero parts, engine deep dives, an upgrade timeline and a Ferrari 2027 plan. Data comes from a live database of results, lap times and tyre stints.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#141414,#f1f0ec);--mute:light-dark(#5d6166,#a3a8ad);--line:light-dark(#d9d7d2,#2c3034);--red:#e2261c;--car:light-dark(#e6e5e1,#24282c);--car2:light-dark(#cfcdc8,#3a3f44);--team:#e2261c}
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#0d0f12);--card:light-dark(#fff,#171a1f);--ink:light-dark(#0e1116,#eef1f5);--mute:light-dark(#5a6270,#9aa3b0);--line:light-dark(#d3d8df,#262b33);--disp:"Saira Condensed","Barlow",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--red:#e2261c;--car:light-dark(#e6e5e1,#24282c);--car2:light-dark(#cfcdc8,#3a3f44);--team:#e2261c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:900}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,36px)}h3{font-size:19px;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Barlow",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1;margin:0 0 .4em;font-family:var(--disp);font-weight:800;letter-spacing:.01em}h1{font-size:clamp(36px,5.4vw,60px);text-transform:uppercase;font-style:italic;font-weight:900}h2{font-size:clamp(26px,3.4vw,40px);text-transform:uppercase}h3{font-size:20px;font-weight:700}
 p{max-width:72ch}.mute{color:var(--mute)}.small{font-size:14px}a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
@@ -66,6 +66,83 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .cimg iframe.live{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 .cimg span{position:absolute;left:10px;bottom:10px;background:#0f1113e0;color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-left:3px solid var(--c)}
 .cimg.big{aspect-ratio:16/8;max-height:520px}.cimg.big span{font-size:16px;padding:8px 14px}
+</style>
+<style>
+/* House style: sharp corners, condensed display type, mono numbers */
+.card,.tile,.carcard,.evc,.tmap,.spd,.empty,.note,.ytcard,.vid{border-radius:4px!important}
+.chip{border-radius:3px!important;font-family:var(--disp);font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:14px}
+.tile{border-left-width:4px}.tile b{font-family:var(--disp);font-size:20px;letter-spacing:.01em}
+.kpis b{font-family:var(--disp);font-style:italic;letter-spacing:.01em}
+td.num,.bar .v,.mx td.c a,.v{font-family:var(--mono);font-size:.92em}
+th{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.nav b{font-family:var(--disp);font-style:italic;font-weight:900;font-size:24px;letter-spacing:.02em}
+.nav a{font-family:var(--disp);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+/* Landing page */
+.lp-hero{position:relative;overflow:hidden;background:#07080a;color:#eef1f5;padding:clamp(36px,6vw,80px) max(5vw,16px) clamp(28px,4vw,48px)}
+.lp-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(226,38,28,.10) 46px 50px),linear-gradient(115deg,transparent 55%,rgba(226,38,28,.22) 55% 56%,transparent 56% 60%,rgba(226,38,28,.14) 60% 61%,transparent 61%);pointer-events:none}
+.lp-hero .wrap{position:relative}
+.lp-kicker{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:#e2261c;text-transform:uppercase;margin-bottom:10px}
+.lp-hero h1{font-size:clamp(64px,12vw,168px);line-height:.82;margin:0;letter-spacing:-.01em}
+.lp-hero h1 span{color:#e2261c}
+.lp-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:clamp(24px,4vw,44px);border-top:2px solid #e2261c}
+.lp-board>div{padding:14px 18px 10px 0;border-right:1px solid #232830}
+.lp-board b{display:block;font-family:var(--disp);font-style:italic;font-weight:900;font-size:clamp(28px,3.4vw,44px);line-height:1;text-transform:uppercase}
+.lp-board span{font-family:var(--mono);font-size:12px;color:#8d96a3;text-transform:uppercase;letter-spacing:.08em}
+.lp-jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:22px}
+.lp-jump a{display:block;background:#12151a;padding:16px 18px;text-decoration:none;border-bottom:3px solid #2a3038;transition:border-color .15s,background .15s}
+.lp-jump a:hover{border-bottom-color:#e2261c;background:#171b21}
+.lp-jump b{display:block;font-family:var(--disp);font-weight:900;font-style:italic;font-size:26px;text-transform:uppercase}
+.lp-jump i{font-style:normal;font-family:var(--mono);color:#e2261c;font-size:13px;margin-right:8px}
+.lp-jump span{font-size:14px;color:#8d96a3}
+@media(max-width:700px){.lp-jump{grid-template-columns:minmax(0,1fr)}}
+.shead{display:flex;gap:18px;align-items:flex-end;margin-bottom:10px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.snum{flex:none;font-family:var(--mono);font-weight:700;font-size:15px;color:var(--red);background:none!important;width:auto!important;height:auto!important;border-radius:0!important;letter-spacing:.1em}
+.shead h2{font-size:clamp(34px,5vw,58px);font-style:italic;font-weight:900;margin:0}
+.shead p{margin:0 0 0 auto;max-width:52ch;text-align:right;font-size:15px}
+@media(max-width:700px){.shead{flex-wrap:wrap}.shead p{margin:0;text-align:left}}
+</style>
+<style>
+/* ===== Game skin for the opening page ===== */
+body.game{--bg:#06070a;--card:#0f1217;--ink:#eef1f5;--mute:#8b94a1;--line:#20262e;--car:#161a20;--car2:#262c34;background:#06070a;color-scheme:dark}
+body.game::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+body.game .band{background:transparent}
+body.game .band.alt{background:linear-gradient(180deg,#0a0c10,#06070a)}
+body.game .card,body.game .carcard{background:linear-gradient(160deg,#121620,#0b0e13);border:1px solid #1f2630;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.4)}
+body.game .tile{background:linear-gradient(160deg,#121620,#0b0e13);border:1px solid #1f2630;border-left:4px solid var(--c,#e2261c);transition:transform .15s,box-shadow .15s}
+body.game .tile:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #e2261c,0 0 24px rgba(226,38,28,.35)}
+body.game .chip{background:#0f1217;border-color:#2a313b;transform:skewX(-12deg)}
+body.game .chip>*{transform:skewX(12deg)}
+body.game .chip:hover{border-color:#e2261c;box-shadow:0 0 14px rgba(226,38,28,.45)}
+body.game .bar .t{background:#1b2028}
+body.game footer.band{background:#050608!important;border-top:1px solid #161a20}
+.lp-hero{min-height:min(88vh,820px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(120% 90% at 80% 40%,#2a0b09 0%,#0b0c10 45%,#050607 100%)}
+.lp-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media(max-width:860px){.lp-grid{grid-template-columns:minmax(0,1fr)}}
+.lp-hero h1{text-shadow:0 0 28px rgba(226,38,28,.35),0 2px 0 #000}
+.lp-hero h1 span{text-shadow:0 0 22px rgba(226,38,28,.9)}
+.lp-car{position:relative;display:block;aspect-ratio:16/10;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);background:#000;overflow:hidden;text-decoration:none;color:#fff}
+.lp-car img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.15) contrast(1.08);transform:scale(1.04);transition:transform .6s}
+.lp-car:hover img{transform:scale(1.09)}
+.lp-car::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,8,.65),transparent 35%,transparent 70%,rgba(5,6,8,.5)),linear-gradient(0deg,rgba(226,38,28,.28),transparent 30%)}
+.lp-tag{position:absolute;z-index:2;left:9%;bottom:14px;font-family:var(--disp);text-transform:uppercase;letter-spacing:.06em;font-size:15px;background:rgba(5,6,8,.7);padding:6px 12px;border-left:3px solid #e2261c}
+.lp-tag b{font-weight:900;font-style:italic}
+.hud{position:absolute;z-index:2;width:28px;height:28px;border:2px solid #e2261c;filter:drop-shadow(0 0 6px rgba(226,38,28,.8))}
+.hud.tl{left:8%;top:12px;border-right:0;border-bottom:0}.hud.tr{right:3%;top:12px;border-left:0;border-bottom:0}.hud.bl{left:4%;bottom:12px;border-right:0;border-top:0}.hud.br{right:7%;bottom:12px;border-left:0;border-top:0}
+.streaks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.streaks i{position:absolute;height:2px;width:30vw;left:-30vw;background:linear-gradient(90deg,transparent,rgba(226,38,28,.9),#fff);box-shadow:0 0 12px rgba(226,38,28,.8);animation:streak 3.2s linear infinite;opacity:.7}
+.streaks i:nth-child(1){top:18%;animation-delay:0s}.streaks i:nth-child(2){top:41%;animation-delay:1.1s;animation-duration:2.6s}.streaks i:nth-child(3){top:63%;animation-delay:.5s;animation-duration:3.8s}.streaks i:nth-child(4){top:78%;animation-delay:2s}.streaks i:nth-child(5){top:30%;animation-delay:2.7s;animation-duration:2.2s;opacity:.4}
+@keyframes streak{to{transform:translateX(140vw)}}
+.lp-board>div{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);padding-left:14px}
+.lp-board b{text-shadow:0 0 18px rgba(255,255,255,.12)}
+.lp-jump{gap:10px}
+.lp-jump a{transform:skewX(-12deg);background:linear-gradient(160deg,#151a22,#0c0f14);border:1px solid #232a34;border-bottom:3px solid #e2261c;padding:18px 26px}
+.lp-jump a>*{transform:skewX(12deg)}
+.lp-jump a:hover{background:linear-gradient(160deg,#2a0d0b,#120607);box-shadow:0 0 0 1px #e2261c,0 0 30px rgba(226,38,28,.45)}
+.lp-jump b{font-size:32px}
+body.game .shead{border-bottom:0;position:relative;padding-bottom:14px}
+body.game .shead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#e2261c 0 120px,#2a313b 120px);transform:skewX(-30deg)}
+body.game .shead h2{text-shadow:0 0 22px rgba(226,38,28,.25)}
+body.game .snum{font-size:18px!important;padding:4px 10px!important;background:#e2261c!important;color:#fff!important;transform:skewX(-12deg)}
 </style>
 </head>
 <body>
@@ -125,7 +202,7 @@ svg.dia{width:100%;height:auto;display:block}
 .hot{cursor:pointer}.hot .shape{transition:fill .15s}
 .hot:hover .shape,.hot:focus .shape{fill:color-mix(in srgb,var(--team) 45%,var(--car))}
 .hot.on .shape{fill:var(--team)}
-svg.dia text{font:600 12px "Titillium Web",sans-serif;fill:var(--mute);pointer-events:none}
+svg.dia text{font:600 12px "Saira Condensed",sans-serif;fill:var(--mute);pointer-events:none}
 .ellist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ellist button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;min-height:44px;font-size:14px}
 .ellist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -148,14 +225,14 @@ svg.dia text{font:600 12px "Titillium Web",sans-serif;fill:var(--mute);pointer-e
 .cal tr.k-done td{color:var(--mute)}.cal tr.k-next td,.cal tr.k-live td{background:color-mix(in srgb,var(--red) 8%,transparent)}
 .spr{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:#f2c200;color:#111}.st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line)}.st.k-next,.st.k-live{background:var(--red);color:#fff;border-color:var(--red)}
 .note{background:color-mix(in srgb,#f2c200 18%,transparent);border-radius:10px;padding:10px 14px}
-.ozone circle{fill:rgba(226,38,28,.55);stroke:#fff;stroke-width:1.5;cursor:pointer}.ozone.on circle{fill:var(--red)}.ozone text{font:700 13px "Titillium Web",sans-serif;fill:#fff;pointer-events:none}.ozone text.cl{fill:#a3a8ad;font-size:12px}
+.ozone circle{fill:rgba(226,38,28,.55);stroke:#fff;stroke-width:1.5;cursor:pointer}.ozone.on circle{fill:var(--red)}.ozone text{font:700 13px "Saira Condensed",sans-serif;fill:#fff;pointer-events:none}.ozone text.cl{fill:#a3a8ad;font-size:12px}
 .opass{stroke:#0f1113;stroke-width:1.2}.oinc path{fill:#f2c200;stroke:#0f1113}.tri{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #f2c200}
 .ytcard{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;text-decoration:none;color:#fff}.ytcard img{width:100%;height:100%;object-fit:cover;opacity:.75;display:block}
 .ytcard .play{position:absolute;left:50%;top:42%;width:72px;height:50px;margin:-25px 0 0 -36px;border-radius:14px;background:#e2261c}.ytcard .play::after{content:"";position:absolute;left:29px;top:15px;border-left:18px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
 .ytcard .yttxt{position:absolute;inset:auto 0 0 0;padding:14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85))}.ytcard .yttxt b{display:block;font-size:19px}.ytcard .yttxt span{font-size:14px;color:#d6d8da}.ytcard:hover .play{background:#ff3b2f}
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .moments{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}.moments li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:14px}.moments .lap{font-weight:700;color:var(--mute)}
-svg.spd .axl{font:700 11px "Titillium Web",sans-serif;fill:#b08900}
+svg.spd .axl{font:700 11px "Saira Condensed",sans-serif;fill:#b08900}
 .shead{display:flex;gap:16px;align-items:flex-start;margin-bottom:6px}.shead h2{margin:0}.shead p{margin:4px 0 0}.snum{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:22px}
 .band.alt{background:var(--card)}.hero .kpis a{text-decoration:none;color:inherit;padding:12px 14px 8px 0;border-right:1px solid #2c3034}.hero .kpis a:hover b{color:var(--red)}.hero .kpis a b{display:block;font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.1}.hero .kpis a span{font-size:14px;color:#a3a8ad}
 p.big{font-size:20px;margin:4px 0}p.big b{font-size:40px;font-weight:900;color:var(--red)}
@@ -214,7 +291,7 @@ function route(){
   const h=(location.hash||"#home").slice(1);
   document.documentElement.style.setProperty("--team","#e2261c");
   const [k,...rest]=h.split("-");const id=rest.join("-");
-  setNav(k);
+  setNav(k);document.body.classList.toggle("game",k==="home");
   const r={home,cars,teams,team,people,drivers,driver,races,race,tracks,track,overtakes,calendar,news,matrix,next:nextrace,tech,engines,evolution,upgrades,ferrari}[k]||home;
   Promise.resolve(r(id)).then(()=>document.querySelectorAll("img[data-car]").forEach(async im=>{const u=await window.F1_CAR_THUMB(im.dataset.car);if(u)im.src=u;else im.closest(".cimg")?.classList.add("noimg")})).catch(e=>{app.innerHTML=page(`<div class="empty">Couldn't load this page (${esc(e.message)}).</div>`)});
   scrollTo(0,0);
@@ -229,11 +306,15 @@ async function home(){
   const seen=new Set(),circ=S.meetings.filter(m=>m.circuit_key&&!m.cancelled&&!seen.has(m.circuit_key)&&seen.add(m.circuit_key));
   const mini=ck=>{const o=om.get(ck);if(!o?.pts)return `<div class="tmini empty-t">Layout loading</div>`;const pr=projector(o.pts,200,130,10);return `<svg class="tmini" viewBox="0 0 200 130" aria-hidden="true"><path d="${smoothPath(o.pts.map(pr))} Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`};
   const links=l=>`<div class="chips">${l.map(([h,n])=>`<a class="chip" href="${h}">${n}</a>`).join("")}</div>`;
-  const shead=(n,id,t,d)=>`<div class="shead" id="${id}"><span class="snum">${n}</span><div><h2>${t}</h2><p class="mute">${d}</p></div></div>`;
+  const shead=(n,id,t,d)=>`<div class="shead" id="${id}"><span class="snum">0${n}</span><h2>${t}</h2><p class="mute">${d}</p></div>`;
   const champ=S.drivers[0];
-  app.innerHTML=page(`<h1>F1 hub</h1>
-  <div class="kpis"><div><b>${esc(t1.name)}</b><span>Constructors' champion · ${t1.points} pts (+${t1.points-t2.points})</span></div>${champ?`<div><b>${esc(champ.full_name.split(" ").slice(-1)[0])}</b><span>Most driver points · ${champ.points??"—"} pts</span></div>`:""}<div><b>${S.meetings.filter(m=>m.ran).length}</b><span>2026 rounds with results</span></div><div><b>${S.upgrades.length}</b><span>FIA upgrade declarations</span></div></div>
-  <div class="kpis"><a href="#home-cars"><b>Cars</b><span>${S.teams.length} teams · ${S.upgrades.length} upgrades</span></a><a href="#home-tracks"><b>Tracks</b><span>${circ.length} circuits · 2027 calendar</span></a><a href="#home-news"><b>News</b><span>Latest results and changes</span></a></div>`,"hero")+
+  const nextR=await api("calendar?select=name,start_date&season=eq.2027&kind=eq.race&order=round&limit=1").catch(()=>[]);
+  const dn=nextR[0]?Math.max(0,Math.ceil((new Date(nextR[0].start_date)-new Date())/864e5)):null;
+  const hc=window.F1_CARS[t1.id];
+  app.innerHTML=`<section class="lp-hero"><div class="streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="wrap lp-grid"><div><div class="lp-kicker">Season 2026 · Road to 2027</div><h1>F1<span>/</span>Hub</h1></div>
+  ${hc?`<a class="lp-car" href="/car?team=${t1.id}" aria-label="${esc(t1.name)} ${esc(hc.car)} in the 3D garage"><span class="hud tl"></span><span class="hud tr"></span><span class="hud bl"></span><span class="hud br"></span><img data-car="${t1.id}" alt=""><span class="lp-tag"><b>${esc(hc.car)}</b> · Champion car · Enter garage ▸</span></a>`:""}</div><div class="wrap">
+  <div class="lp-board"><div><b>${esc(t1.name)}</b><span>Constructors' champion · ${t1.points} pts</span></div>${champ?`<div><b>${esc(champ.full_name.split(" ").slice(-1)[0])}</b><span>Most driver points · ${champ.points??"—"}</span></div>`:""}<div><b>${S.meetings.filter(m=>m.ran).length}</b><span>Rounds with results</span></div><div><b>${S.upgrades.length}</b><span>FIA upgrade declarations</span></div>${dn!=null?`<div><b>${dn} days</b><span>to ${esc(nextR[0].name.replace(" Grand Prix"," GP"))}</span></div>`:""}</div>
+  <nav class="lp-jump" aria-label="Sections"><a href="#home-cars"><b><i>01</i>Cars</b><span>${S.teams.length} teams · 3D garage · parts · upgrades</span></a><a href="#home-tracks"><b><i>02</i>Tracks</b><span>${circ.length} circuits · overtakes · 2027 calendar</span></a><a href="#home-news"><b><i>03</i>News</b><span>Latest results and changes in the data</span></a></nav></div></section>`+
   page(shead(1,"home-cars","Cars","Every car in 3D, the teams and the people who run them, each part compared across the grid, the engines, and how designs changed race by race.")+
     links([["#matrix","Car × track: every team at every track"],["/car","3D garage"],["#teams","Teams"],["#people","Team people"],["#drivers","Drivers"],["#tech","Parts"],["#engines","Engines"],["#evolution","Design evolution"],["#upgrades","Upgrades"],["#ferrari","Ferrari 2027"]])+
     grid()+`<div class="card" style="margin-top:20px"><h3>Constructors' standings</h3><div class="bars">${S.teams.map(t=>`<div class="bar"><a href="#team-${t.id}">${esc(t.name)}</a><div class="t"><span style="width:${(t.points||0)/mx*100}%;background:${t.colour}"></span></div><span class="v">${t.points}</span></div>`).join("")}</div></div>`)+
@@ -920,7 +1001,7 @@ async function matrixCell(arg){
     const byTeam=new Map();tr.forEach(x=>{const id=teamOf(x.driver_number);const cur=byTeam.get(id);if(!cur||x.lap_time<cur.lap_time)byTeam.set(id,x)});
     const rows=C.map((i,k)=>{const me=apex(mineT,i);let bestV=-1,bestT=null;byTeam.forEach((x,id)=>{const v=apex(x,i);if(v!=null&&v>bestV){bestV=v;bestT=id}});const rank=[...byTeam.values()].map(x=>apex(x,i)).filter(v=>v!=null).sort((a,b)=>b-a).indexOf(me)+1;return {k,me,bestV,bestT,rank,ref:pole.pts[i][2]}});
     const W=1000,H=520,pr=projector(pole.pts,W,H,40),full=pole.pts.map(pr);
-    const map=`<div class="tmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Apex speed by corner"><path d="${smoothPath(full)} Z" class="tsurf"/>${rows.map(r=>{const q=full[C[r.k]];const d=r.me!=null?r.me-r.bestV:null;const col=d==null?"#666":d>-1?"#2fbf5b":d>-6?"#f2c200":"#e2261c";return `<g><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="13" fill="${col}" stroke="#0f1113" stroke-width="2"><title>C${r.k+1}: ${r.me??"—"} km/h vs best ${r.bestV} (${esc(tm(r.bestT).name)})</title></circle><text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="middle" style="font:700 11px 'Titillium Web',sans-serif;fill:#0f1113">${r.k+1}</text></g>`}).join("")}</svg></div>`;
+    const map=`<div class="tmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Apex speed by corner"><path d="${smoothPath(full)} Z" class="tsurf"/>${rows.map(r=>{const q=full[C[r.k]];const d=r.me!=null?r.me-r.bestV:null;const col=d==null?"#666":d>-1?"#2fbf5b":d>-6?"#f2c200":"#e2261c";return `<g><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="13" fill="${col}" stroke="#0f1113" stroke-width="2"><title>C${r.k+1}: ${r.me??"—"} km/h vs best ${r.bestV} (${esc(tm(r.bestT).name)})</title></circle><text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="middle" style="font:700 11px 'Saira Condensed',sans-serif;fill:#0f1113">${r.k+1}</text></g>`}).join("")}</svg></div>`;
     corners=`${map}<div class="legend small"><span><i class="sw" style="background:#2fbf5b"></i>Within 1 km/h of the best team</span><span><i class="sw" style="background:#f2c200"></i>1–6 km/h slower</span><span><i class="sw" style="background:#e2261c"></i>More than 6 km/h slower</span></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Corner</th><th class="num">${esc(t.name)} apex</th><th class="num">Best team</th><th class="num">Gap</th><th class="num">Rank</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Corner">C${r.k+1} <span class="small mute">(${r.ref} km/h on pole lap)</span></td><td class="num" data-l="${esc(t.name)}">${r.me??"—"}</td><td class="num" data-l="Best">${r.bestV} <span class="small mute">${esc(tm(r.bestT).name)}</span></td><td class="num" data-l="Gap"><b style="color:${r.me==null?"inherit":r.me-r.bestV>-1?"#1f8f43":r.me-r.bestV>-6?"#b08900":"var(--red)"}">${r.me==null?"—":r.me-r.bestV>=0?"best":r.me-r.bestV}</b></td><td class="num" data-l="Rank">${r.rank||"—"}/${byTeam.size}</td></tr>`).join("")}</tbody></table></div>
     <p class="small mute">Slowest speed through each corner on each team's best qualifying lap (km/h). Corners are numbered C1… in lap order from the slowest points of the pole lap.</p>`}
