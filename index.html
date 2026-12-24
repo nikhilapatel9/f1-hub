@@ -256,6 +256,9 @@ p.big{font-size:20px;margin:4px 0}p.big b{font-size:40px;font-weight:900;color:v
 .hero .tprof>div{background:#14171c;border-color:#262b33}.hero .tprof b{color:#eef1f5}
 .tprof{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin-bottom:14px}.tprof>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--team);padding:12px 14px}.tprof span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-family:var(--mono)}.tprof b{font-family:var(--disp);font-size:20px}.tprof small{font-family:Barlow,sans-serif;font-weight:500;color:var(--mute);font-size:13px}
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-top:2px solid var(--team)}.tstats div{padding:10px 12px 8px 0;border-right:1px solid var(--line)}.tstats b{display:block;font-family:var(--disp);font-style:italic;font-weight:900;font-size:36px;line-height:1}.tstats span{font-family:var(--mono);font-size:12px;text-transform:uppercase;color:var(--mute)}
+ .kc{width:100%;height:auto;display:block;background:#0f1114}.kc-edge{fill:none;stroke:#e8e8e8;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}.kc-road{fill:none;stroke:#3a3f47;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}.kc-brake{fill:none;stroke:#e10600;stroke-width:22;stroke-linecap:butt;opacity:.55}.kc-mid{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;opacity:.35}.kc-arrow{fill:#fff}.kc-apex circle{fill:#f2c200;stroke:#0f1114;stroke-width:2}.kc-apex text{font:800 11px var(--disp);fill:#0f1114}
+.kc-big .kc{max-height:60vh}.kc-card{text-decoration:none;color:inherit;display:block}.kc-card h3{margin:0 0 8px}.kc-rank{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--red);color:#fff;margin-right:8px;font-size:15px}
+.kc-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-top:10px}.kc-stats div{background:var(--card,#fff);padding:8px 10px}.kc-stats b{display:block;font:800 20px var(--disp)}.kc-stats span{font-size:12px;color:var(--mute)}
 .ptl{list-style:none;padding:0;margin:8px 0 0;border-left:3px solid var(--team);}.ptl li{padding:0 0 12px 14px;position:relative}.ptl li:before{content:"";position:absolute;left:-7px;top:6px;width:11px;height:11px;background:var(--team)}.ptl-r{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.ptl-u{font-size:15px;margin-top:4px}.ptl-k{display:inline-block;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 6px;margin-right:6px;background:var(--line);color:var(--ink,#222)}.ptl-k.k-evolution{background:var(--team);color:#fff}
 .h2h{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.h2hn b{font-family:var(--disp);font-size:22px}.h2hn span{display:block;font-size:13px;color:var(--mute)}.h2hn a{text-decoration:none}.h2hn.r{text-align:right}
 .h2hr{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;align-items:center;margin:6px 0;position:relative}.h2hr .v:last-of-type{text-align:right}.h2hr small{grid-column:1/-1;text-align:center;margin-top:-4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
@@ -965,11 +968,52 @@ async function calendar(){
   <p class="small mute">Source: the 2027 calendar as announced by F1 and the FIA (<a href="${esc(rows[0]?.source||"#")}">report</a>). Circuits that are new or returning in 2027 (Portimão, Istanbul) have no layout yet; they gain a track page once cars run there.</p>`);
 }
 
+
+/* ---------- Key-corner graphics: one corner zoomed in, with its braking zone and every pass ---------- */
+// P: pole-lap trace points [x,y,speed,...] in OpenF1 units (0.1 m). C: corner apex indices. k: corner number.
+function cornerGeom(P,C,k){
+  const n=C.length,L=P.length,a=C[k],prev=k?C[k-1]:C[n-1]-L,next=k<n-1?C[k+1]:C[0]+L;
+  const lo=Math.ceil(a-(a-prev)*0.6),hi=Math.floor(a+(next-a)*0.4),at=j=>P[((j%L)+L)%L];
+  const seg=[];for(let j=lo;j<=hi;j++)seg.push(at(j));
+  // Fastest point on the run-in, then where the car starts slowing for the corner.
+  let pk=lo;for(let j=lo;j<a;j++)if((at(j)[2]||0)>(at(pk)[2]||0))pk=j;
+  let bs=pk;for(let j=pk;j<a;j++){if((at(j)[2]||0)<(at(pk)[2]||0)-6){bs=j;break}}
+  const dist=(i0,i1)=>{let d=0;for(let j=i0;j<i1;j++){const p=at(j),q=at(j+1);d+=Math.hypot(q[0]-p[0],q[1]-p[1])}return d/10};
+  // Run-in: distance from the previous corner's apex to this braking point.
+  return {seg,lo,hi,a,pk,bs,apex:at(a)[2],vmax:at(pk)[2],runin:Math.round(dist(prev,bs)),brake:Math.round(dist(bs,a)),at};
+}
+function cornerCard(P,C,k,passes,o={}){
+  const g=cornerGeom(P,C,k),W=o.w||360,H=o.h||250;
+  const pts=g.seg.concat(passes.filter(p=>p.x!=null).flatMap(p=>[[p.x,p.y],p.ox!=null?[p.ox,p.oy]:[p.x,p.y]]));
+  const pr=projector(pts,W,H,26),seg=g.seg.map(pr);
+  const sub=(i0,i1)=>{const r=[];for(let j=i0;j<=i1;j++)r.push(pr(g.at(j)));return r};
+  const brk=sub(g.bs,g.a),ap=pr(g.at(g.a)),s0=seg[0],s1=seg[Math.min(4,seg.length-1)];
+  const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0])*180/Math.PI;
+  const dots=passes.filter(p=>p.x!=null).map(p=>{const A=pr([p.x,p.y]),c=tm(drvTeam(p.overtaking)).colour,cd=tm(drvTeam(p.overtaken)).colour;
+    const B=p.ox!=null?pr([p.ox,p.oy]):null;
+    return `${B?`<line x1="${B[0].toFixed(1)}" y1="${B[1].toFixed(1)}" x2="${A[0].toFixed(1)}" y2="${A[1].toFixed(1)}" stroke="${c}" stroke-width="1.5" opacity=".7"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="3.2" fill="#fff" stroke="${cd}" stroke-width="1.6"/>`:""}<circle cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="4.4" fill="${c}" stroke="#fff" stroke-width="1"><title>Lap ${p.lap??"?"}: ${dAcr(p.overtaking)} passes ${dAcr(p.overtaken)} for P${p.position}</title></circle>`}).join("");
+  const d=smoothPath(seg);
+  return `<svg class="kc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Corner ${k+1}: ${passes.length} passes">
+  <path d="${d}" class="kc-edge"/><path d="${d}" class="kc-road"/><path d="${smoothPath(brk)}" class="kc-brake"/><path d="${d}" class="kc-mid"/>
+  <g transform="translate(${s0[0].toFixed(1)} ${s0[1].toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="M-2 -7 L12 0 L-2 7 Z" class="kc-arrow"/></g>
+  ${dots}
+  <g class="kc-apex"><circle cx="${ap[0].toFixed(1)}" cy="${ap[1].toFixed(1)}" r="9"/><text x="${ap[0].toFixed(1)}" y="${(ap[1]+4).toFixed(1)}" text-anchor="middle">${k+1}</text></g>
+  </svg>`;
+}
+function cornerStats(P,C,k,passes,total){
+  const g=cornerGeom(P,C,k),who={},vic={};passes.forEach(p=>{who[p.overtaking]=(who[p.overtaking]||0)+1;vic[p.overtaken]=(vic[p.overtaken]||0)+1});
+  const top=Object.entries(who).sort((a,b)=>b[1]-a[1])[0],tv=Object.entries(vic).sort((a,b)=>b[1]-a[1])[0];
+  const laps=Math.max(1,...passes.map(p=>p.lap||0)),l1=passes.filter(p=>p.lap===1).length;
+  return `<div class="kc-stats"><div><b>${passes.length}</b><span>passes${total?` · ${Math.round(passes.length/total*100)}% of the race`:""}</span></div><div><b>${g.vmax??"—"}→${g.apex??"—"}</b><span>km/h, top speed to apex</span></div><div><b>${g.runin} m</b><span>run-in from the last corner</span></div><div><b>${g.brake} m</b><span>braking zone</span></div></div>
+  <p class="small">${top?`Most passes here: <b>${esc(dAcr(top[0]))}</b> (${top[1]})`:""}${tv?` · passed most: <b>${esc(dAcr(tv[0]))}</b> (${tv[1]})`:""}${l1?` · ${l1} on lap 1`:""}</p>`;
+}
+const KC_LEGEND=`<div class="legend small"><span><i class="sw" style="background:#e10600"></i>Braking zone</span><span><i class="sw" style="background:#222;border-radius:50%"></i>Car that passed, in team colour</span><span><i class="sw" style="background:#fff;border:2px solid #888;border-radius:50%"></i>Car that was passed</span><span>▶ Direction of travel</span></div>`;
+
 /* ---------- Overtakes: by track, then by corner ---------- */
 const OVK={};
 async function overtakeData(){
   if(OVK.all)return OVK.all;
-  const [sum,mo,outl]=await Promise.all([api("overtake_summary?select=*&season=eq.2026"),apiAll("overtake_moments?select=id,session_key,session_name,meeting_key,x,y,overtaking,overtaken,lap&season=eq.2026&order=id"),api("circuit_outline?select=*")]);
+  const [sum,mo,outl]=await Promise.all([api("overtake_summary?select=*&season=eq.2026"),apiAll("overtake_moments?select=id,session_key,session_name,meeting_key,x,y,ox,oy,overtaking,overtaken,position,lap&season=eq.2026&order=id"),api("circuit_outline?select=*")]);
   return OVK.all={sum,mo,om:new Map(outl.map(o=>[o.circuit_key,o]))};
 }
 // F1 doesn't allow its highlights to play inside other sites, so link out at the right timestamp.
@@ -994,7 +1038,24 @@ async function overtakes(arg){
   <div class="grid2"><div class="card"><h3>On-track passes per race</h3><div class="bars">${ranked.map(r=>`<div class="bar"><a href="#overtakes-${r.m.meeting_key}">${esc(rname(r.m).replace(" GP",""))}</a><div class="t"><span style="width:${r.n/mx*100}%;background:var(--red)"></span></div><span class="v">${r.n}</span></div>`).join("")}</div></div>
   <div class="card"><h3>Most passes made</h3><div class="bars">${top.map(([n,v])=>{const d=S.drivers.find(x=>x.driver_number==n);const t=tm(d?.team_id);return `<div class="bar"><a href="#driver-${n}">${esc(d?.full_name||"#"+n)}</a><div class="t"><span style="width:${v/tmx*100}%;background:${t.colour}"></span></div><span class="v">${v}</span></div>`}).join("")}</div>
   <p class="small mute" style="margin-top:14px">A pass counts when two cars swap positions while within 40 m of each other. Position changes from pit stops, retirements and penalties are left out.</p></div></div>`)+
+  (await bestCorners(races,mo))+
   page(`<h2>Select a track</h2><div class="grid3 tgrid">${races.map(m=>`<a class="tile ttile" href="#overtakes-${m.meeting_key}">${mini(m)}<b>R${m.round} ${esc(rname(m).replace(" GP",""))}</b><span>${byM(m.meeting_key).length} on-track passes${mo.some(o=>o.meeting_key===m.meeting_key&&o.session_name==="Sprint")?" · plus sprint":""}</span></a>`).join("")}</div>`);
+}
+
+// The season's busiest overtaking corners across every mapped race, each drawn from that track's pole lap.
+async function bestCorners(races,mo){
+  const qs=races.map(m=>S.sessions.find(s=>s.meeting_key===m.meeting_key&&s.name==="Qualifying")).filter(Boolean);
+  if(!qs.length)return "";
+  const tr=await api(`traces?session_key=in.(${qs.map(s=>s.session_key)})&select=session_key,lap_time,pts&order=lap_time`).catch(()=>[]);
+  const all=[];
+  races.forEach(m=>{const q=qs.find(s=>s.meeting_key===m.meeting_key);const t=q&&tr.find(x=>x.session_key===q.session_key);if(!t?.pts)return;
+    const P=t.pts,C=cornersOf(P),z=zoneFn(P,C),ps=mo.filter(o=>o.meeting_key===m.meeting_key&&o.session_name==="Race"&&o.x!=null);
+    ps.forEach(o=>o.zone=z(nearIdx(P,o.x,o.y)));
+    C.forEach((_,k)=>{const pk=ps.filter(o=>o.zone===k);if(pk.length)all.push({m,P,C,k,pk,tot:ps.length})})});
+  all.sort((a,b)=>b.pk.length-a.pk.length);
+  const top=all.slice(0,9);
+  return page(`<h2>The best overtaking corners of 2026</h2><p class="mute">The ${top.length} corners with the most on-track passes in a single race, across the ${races.length} races mapped so far. Each is zoomed in from that track's pole lap.</p>
+  <div class="grid3">${top.map((c,i)=>`<a class="card kc-card" href="#overtakes-${c.m.meeting_key}.Race.${c.k}"><h3><span class="kc-rank">${i+1}</span>${esc(rname(c.m).replace(" GP",""))} · corner ${c.k+1}</h3>${cornerCard(c.P,c.C,c.k,c.pk)}${cornerStats(c.P,c.C,c.k,c.pk,c.tot)}</a>`).join("")}</div>${KC_LEGEND}`);
 }
 const drvTeam=n=>S.drivers.find(d=>d.driver_number==n)?.team_id;
 const dAcr=n=>S.drivers.find(d=>d.driver_number==n)?.acronym||"#"+n;
@@ -1048,6 +1109,8 @@ async function overtakeTrack(arg){
   <p class="small mute">Corners are numbered C1, C2… in lap order from the slowest points of the ${ref.season} pole lap, so they can differ from official turn numbers where a bend is taken flat. ${corner!=null?`<a href="${href(sname)}">Show the whole lap</a>`:"Select a corner for its passes."}</p></div>
   <div>${vid}
   <h3 style="margin-top:16px">Busiest corners</h3><div class="bars">${ranked.slice(0,8).map(c=>`<div class="bar"><a href="${href(sname,c.k)}">C${c.k+1} · ${P[c.i][2]} km/h</a><div class="t"><span style="width:${c.n/cmx*100}%;background:var(--red)"></span></div><span class="v">${c.n}</span></div>`).join("")||`<p class="small mute">No passes placed yet.</p>`}</div></div></div>`)+
+  page(corner!=null?`<h2>Corner ${corner+1} close up</h2><div class="kc-big card">${cornerCard(P,corners,corner,shown,{w:720,h:440})}${cornerStats(P,corners,corner,shown,mo.length)}${KC_LEGEND}</div>`:
+   `<h2>Key corners</h2><p class="mute">The ${Math.min(3,ranked.length)} corners where most passes happened, zoomed in: the run-in, where drivers brake, the apex, and each pass from the car that was passed to the car that passed it.</p><div class="grid3">${ranked.slice(0,3).map(c=>`<a class="card kc-card" href="${href(sname,c.k)}"><h3>Corner ${c.k+1}</h3>${cornerCard(P,corners,c.k,mo.filter(o=>o.zone===c.k))}${cornerStats(P,corners,c.k,mo.filter(o=>o.zone===c.k),mo.length)}</a>`).join("")||`<p class="mute">No passes placed yet.</p>`}</div>${ranked.length?KC_LEGEND:""}`)+
   page(`<div class="chips"><a class="chip" aria-pressed="${corner==null}" href="${href(sname)}">All corners</a>${corners.map((i,k)=>`<a class="chip" aria-pressed="${corner===k}" href="${href(sname,corner===k?"":k)}">C${k+1} <span class="small mute">${cnt[k]}</span></a>`).join("")}</div>
   <h3>Passes by lap${corner!=null?`, C${corner+1} highlighted`:""}</h3>${lapChart}
   <div class="grid2" style="margin-top:18px"><div class="card"><h3>${corner!=null?`Passes at C${corner+1} (${shown.length})`:`Every pass (${shown.length})`}</h3>${shown.length?`<div class="scroll" style="max-height:520px"><table class="stack"><thead><tr><th class="num">Lap</th><th>Pass</th><th>For</th><th>Corner</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="mute">No passes here.</p>`}${unplaced&&corner==null?`<p class="small mute">${unplaced} passes couldn't be placed on a corner (no position sample at that moment).</p>`:""}</div>
