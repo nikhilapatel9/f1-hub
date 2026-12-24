@@ -368,7 +368,7 @@ async function news(){app.innerHTML=page(`<h1>News</h1><p class="mute">What's ch
 async function teams(){
   const res=await seasonResults();
   app.innerHTML=page(`<h1>Teams</h1><p class="mute">All eleven 2026 teams. Select a team for its profile, season statistics, driver head-to-head, strongest and weakest tracks, car, people and upgrades.</p>`,"hero")+
-  page(`<div class="tcards">${S.teams.map(t=>{const st=teamStats(res,t.id);const c=window.F1_CARS[t.id];return `<a class="tcard" href="#team-${t.id}" style="--c:${t.colour}"><div class="tci">${c&&!c.live?`<img data-car="${t.id}" alt="">`:carSvg(t)}</div><div class="tcb"><span class="tpos">P${t.position}</span><b>${esc(t.name)}</b><span class="small mute">${esc(c?.car||"")} · ${esc(t.engine)} engine</span><div class="tcs"><div><b>${t.points}</b><span>pts</span></div><div><b>${st.wins}</b><span>wins</span></div><div><b>${st.pods}</b><span>podiums</span></div><div><b>${st.poles}</b><span>poles</span></div></div></div></a>`}).join("")}</div>`);
+  page(`<div class="tcards">${S.teams.map(t=>{const st=teamStats(res,t.id);const c=window.F1_CARS[t.id];return `<a class="tcard" href="#team-${t.id}" style="--c:${t.colour}"><div class="tci">${c&&!c.live?`<img data-car="${t.id}" alt="">`:carSvg(t)}</div><div class="tcb"><span class="tpos">P${t.position}</span><b>${esc(t.name)}</b><span class="small mute">${esc(c?.car||"")} · ${esc(t.engine)} engine</span><div class="tcs"><div><b>${t.points}</b><span>pts</span></div><div><b>${t.wins??st.wins}</b><span>wins</span></div><div><b>${st.pods}</b><span>podiums</span></div><div><b>${t.poles??st.poles}</b><span>poles</span></div></div></div></a>`}).join("")}</div>`);
 }
 async function teamPace(){
   if(S.pace)return S.pace;
