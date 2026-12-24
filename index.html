@@ -204,6 +204,15 @@ svg.dia{width:100%;height:auto;display:block}
 .hot{cursor:pointer}.hot .shape{transition:fill .15s}
 .hot:hover .shape,.hot:focus .shape{fill:color-mix(in srgb,var(--team) 45%,var(--car))}
 .hot.on .shape{fill:var(--team)}
+.zoom{width:100%;height:auto;max-height:46vh;display:block;margin:6px auto}.zoom .shape{fill:var(--car2);stroke:var(--ink,#111);stroke-width:1.5}.zoom .hot.on .shape{fill:var(--team)}.zoom .hot:hover .shape{fill:color-mix(in srgb,var(--team) 45%,var(--car2))}.zoom .lbl text{font:700 14px var(--disp);text-transform:uppercase;fill:var(--ink,#111);pointer-events:none}
+.zbox{border:2px solid var(--team);padding:12px}.zhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.zbtn{font:700 14px var(--disp);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;border:2px solid var(--ink,#111);padding:6px 10px;color:inherit}.zbtn.big{display:inline-block;background:var(--team);color:#fff;border-color:var(--team);padding:10px 14px}.ellist.zl{position:static}
+.hot.pm circle{fill:#fff;stroke:var(--ink,#111);stroke-width:3}.hot.pm text{font:700 18px var(--disp);fill:var(--ink,#111);pointer-events:none}
+.hot.pm.on circle{fill:var(--team);stroke:#fff}.hot.pm.on text{fill:#fff}.hot.pm.on{animation:mkp 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mkp{50%{transform:scale(1.18)}}
+.taphint{display:flex;align-items:center;gap:8px;font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.taphint i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font-style:normal}
+.ellist .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;margin-right:6px}
+@media(max-width:820px){.explore .dia{max-height:52vh;width:auto;margin:0 auto;display:block}.ellist{flex-wrap:nowrap;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--card,#fff);padding:8px 0;margin:0 0 8px;scrollbar-width:none}.ellist a{flex:0 0 auto}}
 svg.dia text{font:600 12px "Saira Condensed",sans-serif;fill:var(--mute);pointer-events:none}
 .ellist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ellist button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;min-height:44px;font-size:14px}
@@ -526,7 +535,45 @@ const CAR=`<svg class="dia" viewBox="0 0 400 860" role="img" aria-label="Top vie
 <g class="hot" data-el="fw" tabindex="0" role="button" aria-label="Front wing"><path class="shape" d="M30 60 L370 60 L374 100 L26 100 Z" fill="var(--car)"/><path class="shape" d="M184 60 L216 60 L222 124 L178 124 Z" fill="var(--car2)"/></g>
 <g class="hot" data-el="ex" tabindex="0" role="button" aria-label="Exhaust wing"><rect class="shape" x="186" y="722" width="28" height="30" rx="6" fill="var(--car2)"/></g>
 <g class="hot" data-el="rw" tabindex="0" role="button" aria-label="Rear wing"><path class="shape" d="M96 770 L304 770 L304 820 L96 820 Z" fill="var(--car)"/></g>
-<text x="200" y="44" text-anchor="middle">Front wing</text><text x="200" y="848" text-anchor="middle">Rear wing</text></svg>`;
+<g class="hot pm" data-el="fw" tabindex="-1"><circle cx="200" cy="82" r="17"/><text x="200" y="88" text-anchor="middle">1</text></g><g class="hot pm" data-el="sus" tabindex="-1"><circle cx="130" cy="196" r="17"/><text x="130" y="202" text-anchor="middle">2</text></g><g class="hot pm" data-el="def" tabindex="-1"><circle cx="107" cy="311" r="17"/><text x="107" y="317" text-anchor="middle">3</text></g><g class="hot pm" data-el="sp" tabindex="-1"><circle cx="145" cy="455" r="17"/><text x="145" y="461" text-anchor="middle">4</text></g><g class="hot pm" data-el="fl" tabindex="-1"><circle cx="292" cy="610" r="17"/><text x="292" y="616" text-anchor="middle">5</text></g><g class="hot pm" data-el="dif" tabindex="-1"><circle cx="200" cy="676" r="17"/><text x="200" y="682" text-anchor="middle">6</text></g><g class="hot pm" data-el="ex" tabindex="-1"><circle cx="200" cy="737" r="17"/><text x="200" y="743" text-anchor="middle">7</text></g><g class="hot pm" data-el="lay" tabindex="-1"><circle cx="200" cy="460" r="17"/><text x="200" y="466" text-anchor="middle">9</text></g><g class="hot pm" data-el="rw" tabindex="-1"><circle cx="200" cy="795" r="17"/><text x="200" y="801" text-anchor="middle">8</text></g></svg>`;
+// ---------- Zoom-in views: the pieces inside the front wing, sidepods and rear wing ----------
+// Each piece matches the part names teams use in their FIA upgrade declarations.
+const SUBS={
+ fw:{title:"Front wing, from above",pieces:[["nose","Nose"],["main","Mainplane"],["flap","Flaps (moving section)"],["ep","Endplates"]],
+  svg:`<svg class="zoom" viewBox="0 0 400 260" role="img" aria-label="Front wing close-up with tappable pieces">
+  <g class="hot zp" data-sub="flap"><path class="shape" d="M40 60 Q200 30 360 60 L362 92 Q200 66 38 92 Z"/><path class="shape" d="M38 100 Q200 74 362 100 L364 126 Q200 102 36 126 Z"/></g>
+  <g class="hot zp" data-sub="main"><path class="shape" d="M34 134 Q200 112 366 134 L368 170 Q200 150 32 170 Z"/></g>
+  <g class="hot zp" data-sub="ep"><path class="shape" d="M14 50 L36 50 L32 200 L10 196 Z"/><path class="shape" d="M386 50 L364 50 L368 200 L390 196 Z"/></g>
+  <g class="hot zp" data-sub="nose"><path class="shape" d="M178 20 L222 20 L232 250 L168 250 Z"/></g>
+  <g class="lbl"><text x="200" y="14" text-anchor="middle">Nose</text><text x="300" y="54">Flaps</text><text x="300" y="186">Mainplane</text><text x="10" y="222">Endplate</text></g></svg>`},
+ sp:{title:"Sidepod, from the side",pieces:[["inlet","Inlet"],["top","Top surface"],["louvre","Cooling louvres"],["coke","Coke-bottle / engine cover"]],
+  svg:`<svg class="zoom" viewBox="0 0 400 220" role="img" aria-label="Sidepod close-up with tappable pieces">
+  <path d="M20 170 L380 170" stroke="var(--line)" stroke-width="3"/>
+  <g class="hot zp" data-sub="coke"><path class="shape" d="M230 70 Q300 70 370 130 L370 160 L230 160 Z"/></g>
+  <g class="hot zp" data-sub="top"><path class="shape" d="M70 60 Q150 40 232 66 L232 92 Q150 72 72 88 Z"/></g>
+  <g class="hot zp" data-sub="louvre"><path class="shape" d="M120 98 h70 v10 h-70z M124 116 h66 v10 h-66z M128 134 h62 v10 h-62z"/></g>
+  <g class="hot zp" data-sub="inlet"><path class="shape" d="M40 70 L76 62 L80 150 L44 160 Z"/></g>
+  <path d="M80 92 Q150 76 230 96 L230 160 L84 160" fill="none" stroke="var(--car2)" stroke-width="3"/>
+  <g class="lbl"><text x="30" y="56">Inlet</text><text x="120" y="36">Top surface</text><text x="120" y="166">Louvres</text><text x="270" y="60">Coke bottle</text></g></svg>`},
+ rw:{title:"Rear wing, from behind",pieces:[["flap","Flap (opens on straights)"],["main","Mainplane"],["ep","Endplates"],["beam","Beam wing / lower wing"],["pylon","Pylon (support)"]],
+  svg:`<svg class="zoom" viewBox="0 0 400 260" role="img" aria-label="Rear wing close-up with tappable pieces">
+  <g class="hot zp" data-sub="flap"><path class="shape" d="M60 40 L340 40 L340 74 L60 74 Z"/></g>
+  <g class="hot zp" data-sub="main"><path class="shape" d="M60 82 L340 82 L340 120 L60 120 Z"/></g>
+  <g class="hot zp" data-sub="ep"><path class="shape" d="M30 30 L56 30 L56 200 L30 200 Z"/><path class="shape" d="M370 30 L344 30 L344 200 L370 200 Z"/></g>
+  <g class="hot zp" data-sub="pylon"><path class="shape" d="M190 120 L210 120 L214 230 L186 230 Z"/></g>
+  <g class="hot zp" data-sub="beam"><path class="shape" d="M110 176 L290 176 L290 196 L110 196 Z"/></g>
+  <g class="lbl"><text x="200" y="30" text-anchor="middle">Flap</text><text x="200" y="106" text-anchor="middle" fill="#fff">Mainplane</text><text x="6" y="222">Endplate</text><text x="300" y="192">Beam wing</text><text x="220" y="248">Pylon</text></g></svg>`}
+};
+function subTimeline(tid,el,sub){
+  const order=m=>S.meetings.findIndex(x=>x.meeting_key===m);
+  const area=el==="sp"?"sp":el;
+  const pick=u=>u.area===area&&u.part===sub;
+  const ups=S.upgrades.filter(u=>u.team_id===tid&&pick(u)).sort((a,b)=>order(a.meeting_key)-order(b.meeting_key));
+  const cmp=S.teams.map(t=>[t,S.upgrades.filter(u=>u.team_id===t.id&&pick(u)).length]).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...cmp.map(x=>x[1]));
+  const list=ups.length?`<ol class="ptl">${ups.map(u=>{const m=S.meetings.find(x=>x.meeting_key===u.meeting_key);return `<li><a class="ptl-r" href="#race-${u.meeting_key}">${m?`R${m.round??"–"} ${esc(rname(m).replace(" GP",""))}`:""}</a><div class="ptl-u"><span class="ptl-k k-${esc(u.kind)}">${KIND_LBL[u.kind]||esc(u.kind||"")}</span><b>${esc(u.component||"")}</b> ${esc(u.description||"")}${u.source?` <a class="small" href="${esc(u.source)}" target="_blank" rel="noopener">FIA ↗</a>`:""}</div></li>`}).join("")}</ol>`:`<p class="mute">No changes to this piece were declared to the FIA in 2026.</p>`;
+  return list+`<h4 style="margin-top:16px">Changes to this piece, every team</h4><div class="bars">${cmp.map(([t,n])=>`<div class="bar"><a href="#tech-${t.id}.${el}.${sub}">${esc(t.name)}</a><div class="track"><div class="tb" style="width:${n/max*100}%;background:${t.colour}"></div></div><b>${n}</b></div>`).join("")}</div>`;
+}
 // Which FIA upgrade declarations belong to each part on the car diagram.
 const PART_UPS={fw:u=>u.area==="fw",sus:u=>/suspension/.test(u.part||""),def:u=>u.area==="fl"&&u.part==="front",sp:u=>u.area==="sp",
   fl:u=>(u.area==="fl"&&(u.part==="body"||u.part==="edge"))||u.part==="rear corner",dif:u=>u.area==="fl"&&(u.part==="dif"||/diffuser/i.test((u.component||"")+" "+(u.description||""))),
@@ -542,18 +589,29 @@ function partTimeline(tid,el){
   return `<p class="small mute">${ups.length} declaration${ups.length>1?"s":""} across ${by.size} round${by.size>1?"s":""}: ${ev} design change${ev===1?"":"s"}, ${ups.length-ev} track-specific or reliability.</p><ol class="ptl">${[...by].map(([mk,us])=>{const m=S.meetings.find(x=>x.meeting_key===mk);return `<li><a class="ptl-r" href="#race-${mk}">${m?`R${m.round??"–"} ${esc(rname(m).replace(" GP",""))}`:"Round"}</a>${us.map(u=>`<div class="ptl-u"><span class="ptl-k k-${esc(u.kind)}">${KIND_LBL[u.kind]||esc(u.kind||"")}</span><b>${esc(u.component||"")}</b> ${esc(u.description||"")}${u.source?` <a class="small" href="${esc(u.source)}" target="_blank" rel="noopener">FIA ↗</a>`:""}</div>`).join("")}</li>`}).join("")}</ol>`;
 }
 function tech(arg){
-  let [tid,el]=(arg||"fer.rw").split(".");if(!S.teams.some(t=>t.id===tid))tid="fer";if(!S.elements.some(e=>e.id===el))el="rw";
+  let [tid,el,sub]=(arg||"fer.rw").split(".");if(!S.teams.some(t=>t.id===tid))tid="fer";if(!S.elements.some(e=>e.id===el))el="rw";
+  const Z=SUBS[el];if(Z&&sub&&!Z.pieces.some(p=>p[0]===sub))sub=Z.pieces[0][0];
   const t=tm(tid),e=S.elements.find(x=>x.id===el),mine=S.tech.find(r=>r.team_id===tid&&r.element===el);
   document.documentElement.style.setProperty("--team",t.colour);
   app.innerHTML=page(`<h1>Car tech</h1><p class="mute">Choose a team, then tap a part of the car. A generic 2026 layout, not any team's actual shape.</p>
-  <div class="chips">${S.teams.map(x=>`<a class="chip" href="#tech-${x.id}.${el}" aria-pressed="${x.id===tid}" style="text-decoration:none"><i style="background:${x.colour}"></i>${esc(x.name)}</a>`).join("")}</div>
-  <div class="explore"><div class="card">${CAR}<div class="ellist">${S.elements.map(x=>`<a href="#tech-${tid}.${x.id}" style="text-decoration:none"><button tabindex="-1" aria-pressed="${x.id===el}">${esc(x.name)}</button></a>`).join("")}</div></div>
-  <div class="card"><span class="tag">${esc(t.name)}</span><h2>${esc(e.name)}</h2><p style="font-size:18px">${esc(mine?.detail||mine?.short||"Not singled out in the technical coverage reviewed.")}</p>${mine?.source?`<p class="small"><a href="${esc(mine.source)}" target="_blank" rel="noopener">Source ↗</a></p>`:""}
+  <div class="chips">${S.teams.map(x=>`<a class="chip" href="#tech-${x.id}.${el}${sub?"."+sub:""}" aria-pressed="${x.id===tid}" style="text-decoration:none"><i style="background:${x.colour}"></i>${esc(x.name)}</a>`).join("")}</div>
+  <div class="explore"><div class="card"><p class="taphint"><i>1</i>Tap a number or a part of the car</p><div class="ellist">${S.elements.map((x,i)=>`<a href="#tech-${tid}.${x.id}" style="text-decoration:none"><button tabindex="-1" aria-pressed="${x.id===el}"><span class="n">${i+1}</span>${esc(x.name)}</button></a>`).join("")}</div>${CAR}</div>
+  <div class="card" id="partinfo" style="scroll-margin-top:110px"><span class="tag">${esc(t.name)}</span><h2>${esc(e.name)}</h2><p style="font-size:18px">${esc(mine?.detail||mine?.short||"Not singled out in the technical coverage reviewed.")}</p>${mine?.source?`<p class="small"><a href="${esc(mine.source)}" target="_blank" rel="noopener">Source ↗</a></p>`:""}
+  ${Z?(sub?`<div class="sec zbox"><div class="zhead"><h3>${esc(Z.title)}</h3><a class="zbtn" href="#tech-${tid}.${el}">Zoom out ×</a></div><p class="taphint"><i>↓</i>Tap a piece</p>${Z.svg}<div class="ellist zl">${Z.pieces.map(([k,n])=>`<a href="#tech-${tid}.${el}.${k}" style="text-decoration:none"><button tabindex="-1" aria-pressed="${k===sub}">${esc(n)}</button></a>`).join("")}</div>
+    <h3 style="margin-top:14px">${esc(t.name)}: ${esc(Z.pieces.find(p=>p[0]===sub)[1])}, round by round</h3>${subTimeline(tid,el,sub)}</div>`:`<p><a class="zbtn big" href="#tech-${tid}.${el}.${Z.pieces[0][0]}">Zoom in: ${Z.pieces.map(p=>p[1].split(" (")[0]).join(", ")} →</a></p>`):""}
   <div class="sec"><h3>How it developed, round by round</h3>${partTimeline(tid,el)}</div>
   <div class="sec"><h3>What this part does</h3><p>${esc(e.what)}</p></div><div class="sec"><h3>What it did to lap time</h3><p>${esc(e.lap_time)}</p></div>
   <div class="sec"><h3>Every team's solution</h3><ul class="others">${S.teams.map(x=>{const r=S.tech.find(y=>y.team_id===x.id&&y.element===el);return `<li class="${x.id===tid?"cur":""}"><b><span class="dot" style="background:${x.colour}"></span><a href="#team-${x.id}">${esc(x.name)}</a></b><span>${esc(r?.detail||"—")}${el!=="lay"?` <a class="small" href="#tech-${x.id}.${el}">${S.upgrades.filter(u=>u.team_id===x.id&&(PART_UPS[el]||(()=>false))(u)).length} upgrades →</a>`:""}</span></li>`}).join("")}</ul></div>
   <div class="sec"><h3>2027 rules</h3><p>${esc(e.rules_2027)}</p><div class="f27"><b>Ferrari's move:</b> ${esc(e.ferrari_2027)}</div></div></div></div>`);
-  document.querySelectorAll(".hot").forEach(g=>{g.classList.toggle("on",g.dataset.el===el);const go=()=>location.hash=`tech-${tid}.${g.dataset.el}`;g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
+  if(sessionStorage.getItem("partTap")){sessionStorage.removeItem("partTap");requestAnimationFrame(()=>document.getElementById("partinfo")?.scrollIntoView({behavior:"smooth",block:"start"}))}
+  document.querySelectorAll(".ellist a").forEach(a=>a.addEventListener("click",()=>{try{sessionStorage.setItem("partTap",1)}catch(e){}}));
+  document.querySelectorAll(".hot.zp").forEach(g=>{g.classList.toggle("on",g.dataset.sub===sub);const go=()=>{location.hash=`tech-${tid}.${el}.${g.dataset.sub}`;try{sessionStorage.setItem("zoomTap",1)}catch(e){}};g.setAttribute("tabindex","0");g.setAttribute("role","button");g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
+  if(sessionStorage.getItem("zoomTap")){sessionStorage.removeItem("zoomTap");requestAnimationFrame(()=>document.querySelector(".zbox")?.scrollIntoView({block:"start"}))}
+  document.querySelectorAll(".hot[data-el]").forEach(g=>{g.classList.toggle("on",g.dataset.el===el);const go=()=>{try{sessionStorage.setItem("partTap",1)}catch(e){}
+    // Tapping the part that's already selected (or double-clicking) zooms into its pieces, where there is a close-up.
+    if(g.dataset.el===el&&SUBS[el]&&!sub){try{sessionStorage.setItem("zoomTap",1)}catch(e){}location.hash=`tech-${tid}.${el}.${SUBS[el].pieces[0][0]}`;return}
+    location.hash=`tech-${tid}.${g.dataset.el}`};
+    g.addEventListener("dblclick",ev=>{if(SUBS[g.dataset.el]){ev.preventDefault();try{sessionStorage.setItem("zoomTap",1)}catch(e){}location.hash=`tech-${tid}.${g.dataset.el}.${SUBS[g.dataset.el].pieces[0][0]}`}});g.addEventListener("click",go);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}})});
 }
 
 /* ---------- Engines ---------- */
