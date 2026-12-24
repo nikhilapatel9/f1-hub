@@ -1002,7 +1002,12 @@ function cornerGeom(P,C,k){
   const seg=[];for(let j=lo;j<=hi;j++)seg.push(at(j));
   // Fastest point on the run-in, then where the car starts slowing for the corner.
   let pk=lo;for(let j=lo;j<a;j++)if((at(j)[2]||0)>(at(pk)[2]||0))pk=j;
-  let bs=pk;for(let j=pk;j<a;j++){if((at(j)[2]||0)<(at(pk)[2]||0)-6){bs=j;break}}
+  // Braking starts where the driver is on the brake pedal, walking back from the apex (the trace records it).
+  // Without brake data, fall back to strong deceleration only, so energy-saving slowing on the straight isn't counted.
+  let bs=a;const hasBrake=g=>at(g)[5]!=null;
+  if(hasBrake(a)||hasBrake(a-1)){let gap=0;for(let j=a;j>pk;j--){if(at(j)[5]){bs=j;gap=0}else if(++gap>1&&bs<a)break}}
+  else{for(let j=a;j>pk;j--){if((at(j-1)[2]||0)-(at(j)[2]||0)>8)bs=j-1;else if(bs<a)break}}
+  if(bs>=a)bs=Math.max(pk,a-1);
   const dist=(i0,i1)=>{let d=0;for(let j=i0;j<i1;j++){const p=at(j),q=at(j+1);d+=Math.hypot(q[0]-p[0],q[1]-p[1])}return d/10};
   // Run-in: distance from the previous corner's apex to this braking point.
   return {seg,lo,hi,a,pk,bs,apex:at(a)[2],vmax:at(pk)[2],runin:Math.round(dist(prev,bs)),brake:Math.round(dist(bs,a)),at};
@@ -1029,10 +1034,10 @@ function cornerStats(P,C,k,passes,total){
   const g=cornerGeom(P,C,k),who={},vic={};passes.forEach(p=>{who[p.overtaking]=(who[p.overtaking]||0)+1;vic[p.overtaken]=(vic[p.overtaken]||0)+1});
   const top=Object.entries(who).sort((a,b)=>b[1]-a[1])[0],tv=Object.entries(vic).sort((a,b)=>b[1]-a[1])[0];
   const laps=Math.max(1,...passes.map(p=>p.lap||0)),l1=passes.filter(p=>p.lap===1).length;
-  return `<div class="kc-stats"><div><b>${passes.length}</b><span>passes${total?` · ${Math.round(passes.length/total*100)}% of the race`:""}</span></div><div><b>${g.vmax??"—"}→${g.apex??"—"}</b><span>km/h, top speed to apex</span></div><div><b>${g.runin} m</b><span>run-in from the last corner</span></div><div><b>${g.brake} m</b><span>braking zone</span></div></div>
+  return `<div class="kc-stats"><div><b>${passes.length}</b><span>passes${total?` · ${Math.round(passes.length/total*100)}% of the race`:""}</span></div><div><b>${g.vmax??"—"}→${g.apex??"—"}</b><span>km/h, top speed to apex (pole lap)</span></div><div><b>${g.runin} m</b><span>run-in from the last corner</span></div><div><b>${g.brake} m</b><span>braking zone</span></div></div>
   <p class="small">${top?`Most passes here: <b>${esc(dAcr(top[0]))}</b> (${top[1]})`:""}${tv?` · passed most: <b>${esc(dAcr(tv[0]))}</b> (${tv[1]})`:""}${l1?` · ${l1} on lap 1`:""}</p>`;
 }
-const KC_LEGEND=`<div class="legend small"><span><i class="sw" style="background:#e10600"></i>Braking zone</span><span><i class="sw" style="background:#222;border-radius:50%"></i>Car that passed, in team colour</span><span><i class="sw" style="background:#fff;border:2px solid #888;border-radius:50%"></i>Car that was passed</span><span>▶ Direction of travel</span></div>`;
+const KC_LEGEND=`<div class="legend small"><span><i class="sw" style="background:#e10600"></i>Braking zone (on the brake pedal, pole lap)</span><span><i class="sw" style="background:#222;border-radius:50%"></i>Car that passed, in team colour</span><span><i class="sw" style="background:#fff;border:2px solid #888;border-radius:50%"></i>Car that was passed</span><span>▶ Direction of travel</span></div>`;
 
 /* ---------- Overtakes: by track, then by corner ---------- */
 const OVK={};
